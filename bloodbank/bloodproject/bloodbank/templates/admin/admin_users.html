@@ -1,0 +1,322 @@
+{% extends "admin/admin_header.html" %}
+{% block content %}
+
+<style>
+
+/* Background */
+.page-container {
+    padding: 30px;
+    background: linear-gradient(135deg, #eef2f7, #d9e4f5);
+    min-height: 100vh;
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+/* Fade Animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Header */
+.page-title {
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+/* Search & Filter */
+#userSearch, #statusFilter {
+    border-radius: 30px;
+    padding: 8px 15px;
+    border: 1px solid #dce3ec;
+    transition: 0.3s ease;
+}
+
+#userSearch:focus, #statusFilter:focus {
+    box-shadow: 0 0 10px rgba(0,123,255,0.2);
+    border-color: #0d6efd;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+/* Stat Card */
+.stat-card {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    transition: 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+}
+
+.stat-icon.users { background: linear-gradient(45deg, #4e73df, #224abe); }
+.stat-icon.donors { background: linear-gradient(45deg, #1cc88a, #17a673); }
+.stat-icon.pending { background: linear-gradient(45deg, #f6c23e, #dda20a); }
+
+.stat-value {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #6c757d;
+}
+
+/* Card */
+.card {
+    border-radius: 20px;
+    border: none;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+.card-header {
+    background: linear-gradient(90deg, #4e73df, #224abe);
+    color: white;
+    border-radius: 20px 20px 0 0;
+}
+
+/* Table */
+.table {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.table thead {
+    background: #2c3e50;
+    color: white;
+}
+
+.table tbody tr {
+    transition: 0.3s ease;
+}
+
+.table tbody tr:hover {
+    background-color: #f1f6ff;
+    transform: scale(1.01);
+}
+
+/* Avatar Circle */
+.avatar-circle {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #4e73df;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    margin-right: 10px;
+}
+
+/* Buttons */
+.btn-group .btn {
+    border-radius: 50px;
+    margin: 0 3px;
+    transition: 0.3s ease;
+}
+
+.btn-outline-primary:hover { background: #0d6efd; color: white; }
+.btn-outline-warning:hover { background: #ffc107; color: white; }
+.btn-outline-success:hover { background: #198754; color: white; }
+.btn-outline-danger:hover { background: #dc3545; color: white; }
+
+/* Modal */
+.modal-content {
+    border-radius: 20px;
+}
+
+.modal-header {
+    background: linear-gradient(90deg, #4e73df, #224abe);
+    color: white;
+    border-radius: 20px 20px 0 0;
+}
+
+</style>
+
+<div class="page-container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="page-title">👥 User Management</h2>
+        <div class="d-flex gap-2">
+            <input type="text" id="userSearch" class="form-control" placeholder="Search users...">
+            <select id="statusFilter" class="form-select">
+                <option value="">All Status</option>
+                <option value="1">Active</option>
+                <option value="0">Inactive</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card">
+            <div class="stat-icon users"><i class="fas fa-users"></i></div>
+            <div>
+                <div class="stat-value">{{ users|length }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon donors"><i class="fas fa-tint"></i></div>
+            <div>
+                <div class="stat-value">{{ active_users|default:0 }}</div>
+                <div class="stat-label">Active Donors</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon pending"><i class="fas fa-user-clock"></i></div>
+            <div>
+                <div class="stat-value">{{ inactive_users|default:0 }}</div>
+                <div class="stat-label">Inactive Users</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Registered Users</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Blood</th>
+                            <th>District</th>
+                            <th>Last Donation</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td class="d-flex align-items-center">
+                                <div class="avatar-circle">
+                                    {{ u.full_name|slice:":1" }}
+                                </div>
+                                {{ u.full_name }}
+                            </td>
+                            <td>{{ u.email }}</td>
+                            <td>{{ u.phone }}</td>
+                            <td><span class="badge bg-primary">{{ u.blood_group }}</span></td>
+                            <td>{{ u.district }}</td>
+                            <td>
+                                {% if u.last_donation_date %}
+                                    {{ u.last_donation_date|date:"M d, Y" }}
+                                {% else %}
+                                    Never
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u.status == 1 %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <!-- <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewUserDetails({{ u.id }})">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    {% if u.status == 1 %}
+                                    <button class="btn btn-sm btn-outline-warning" onclick="deactivateUser({{ u.id }})">
+                                        <i class="fas fa-ban"></i>
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-sm btn-outline-success" onclick="activateUser({{ u.id }})">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    {% endif %}
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteUser({{ u.id }})">
+                                        <i class="fas fa-trash"></i>
+                                    </button> -->
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+document.getElementById('userSearch').addEventListener('input', filterUsers);
+document.getElementById('statusFilter').addEventListener('change', filterUsers);
+
+function filterUsers() {
+    const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('#usersTable tbody tr');
+
+    rows.forEach(row => {
+        const name = row.cells[1].textContent.toLowerCase();
+        const email = row.cells[2].textContent.toLowerCase();
+        const status = row.cells[7].textContent.includes('Active') ? '1' : '0';
+
+        const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
+        const matchesStatus = !statusFilter || status === statusFilter;
+
+        row.style.display = matchesSearch && matchesStatus ? '' : 'none';
+    });
+}
+
+function activateUser(userId) {
+    if (confirm('Activate this user?')) {
+        window.location.href = `/admin/activate-user/${userId}/`;
+    }
+}
+
+function deactivateUser(userId) {
+    if (confirm('Deactivate this user?')) {
+        window.location.href = `/admin/deactivate-user/${userId}/`;
+    }
+}
+
+function deleteUser(userId) {
+    if (confirm('Delete this user permanently?')) {
+        window.location.href = `/admin/delete-user/${userId}/`;
+    }
+}
+
+</script>
+
+{% endblock %}

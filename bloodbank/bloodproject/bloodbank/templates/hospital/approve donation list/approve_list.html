@@ -1,0 +1,563 @@
+{% extends 'hospital_header.html' %}
+
+{% block content %}
+<style>
+/* Blood Donation Theme */
+:root {
+    --primary-red: #e74c3c;
+    --light-red: #f8d7da;
+    --dark-red: #a93226;
+    --white: #ffffff;
+    --light-gray: #f8f9fa;
+    --text-dark: #2c3e50;
+    --success-green: #28a745;
+    --info-blue: #17a2b8;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Header Section */
+.page-header {
+    background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
+    color: var(--white);
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.page-header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 200px;
+    background: url('https://picsum.photos/seed/blooddrop/200/200.jpg') no-repeat;
+    background-size: cover;
+    opacity: 0.15;
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+}
+
+.page-header h2 {
+    margin: 0;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+
+.page-header h2::before {
+    content: "🩸";
+    margin-right: 15px;
+    font-size: 32px;
+}
+
+/* Stats Section */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.stat-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--primary-red);
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    color: #666;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Table Section */
+.table-section {
+    background: var(--white);
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.table-header {
+    background: var(--light-red);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--primary-red);
+}
+
+.table-header h3 {
+    margin: 0;
+    color: var(--dark-red);
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+}
+
+.table-header h3::before {
+    content: "✅";
+    margin-right: 10px;
+}
+
+.donation-count {
+    background: var(--success-green);
+    color: var(--white);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* Desktop Table */
+.table-container {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+}
+
+.table thead th {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    font-weight: 600;
+    padding: 15px;
+    border-bottom: 2px solid #dee2e6;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 15px;
+    vertical-align: middle;
+    border-bottom: 1px solid #eee;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(231, 76, 60, 0.05);
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Blood Group Badge */
+.blood-group-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: var(--primary-red);
+    color: var(--white);
+    font-weight: bold;
+    font-size: 14px;
+    box-shadow: 0 2px 5px rgba(231, 76, 60, 0.3);
+}
+
+/* Action Button */
+.btn-mark-donation {
+    background: var(--info-blue);
+    color: var(--white);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    font-size: 14px;
+}
+
+.btn-mark-donation:hover {
+    background: #138496;
+    color: var(--white);
+    transform: translateY(-2px);
+    box-shadow: 0 3px 10px rgba(23, 162, 184, 0.3);
+}
+
+/* Mobile Card View */
+.mobile-card {
+    display: none;
+    background: var(--white);
+    border-radius: 10px;
+    margin-bottom: 15px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.mobile-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.mobile-card-header {
+    background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
+    color: var(--white);
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.donor-name {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.mobile-card-body {
+    padding: 20px;
+}
+
+.mobile-info-row {
+    display: flex;
+    margin-bottom: 15px;
+    align-items: center;
+}
+
+.mobile-info-label {
+    font-weight: 600;
+    color: #666;
+    width: 100px;
+    font-size: 14px;
+}
+
+.mobile-info-value {
+    flex: 1;
+    font-size: 15px;
+}
+
+.mobile-card-footer {
+    padding: 15px 20px;
+    background: var(--light-gray);
+    text-align: center;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #666;
+}
+
+.empty-state-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    color: var(--text-dark);
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+/* Info Alert */
+.alert-info {
+    background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+    border: 1px solid #bee5eb;
+    color: #0c5460;
+    padding: 20px;
+    border-radius: 10px;
+    font-size: 16px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.alert-info::before {
+    content: "ℹ️ ";
+    font-size: 24px;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .page-header h2 {
+        font-size: 24px;
+    }
+    
+    .table-header h3 {
+        font-size: 18px;
+    }
+    
+    .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    
+    .page-header {
+        padding: 20px;
+    }
+    
+    .page-header h2 {
+        font-size: 22px;
+    }
+    
+    .page-header h2::before {
+        font-size: 28px;
+    }
+    
+    .stats-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .stat-card {
+        padding: 15px;
+    }
+    
+    .stat-value {
+        font-size: 28px;
+    }
+    
+    /* Hide desktop table on mobile */
+    .table-container {
+        display: none;
+    }
+    
+    /* Show mobile cards */
+    .mobile-card {
+        display: block;
+    }
+    
+    .mobile-card-header {
+        padding: 12px 15px;
+    }
+    
+    .donor-name {
+        font-size: 16px;
+    }
+    
+    .mobile-card-body {
+        padding: 15px;
+    }
+    
+    .mobile-info-row {
+        margin-bottom: 12px;
+    }
+    
+    .mobile-info-label {
+        width: 80px;
+        font-size: 13px;
+    }
+    
+    .mobile-info-value {
+        font-size: 14px;
+    }
+    
+    .btn-mark-donation {
+        width: 100%;
+        padding: 10px;
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .page-header {
+        padding: 15px;
+    }
+    
+    .page-header h2 {
+        font-size: 20px;
+    }
+    
+    .page-header h2::before {
+        font-size: 24px;
+        margin-right: 10px;
+    }
+    
+    .table-header {
+        padding: 10px 15px;
+    }
+    
+    .table-header h3 {
+        font-size: 16px;
+    }
+    
+    .mobile-card-header {
+        padding: 10px 12px;
+    }
+    
+    .donor-name {
+        font-size: 15px;
+    }
+    
+    .mobile-card-body {
+        padding: 12px;
+    }
+    
+    .mobile-info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+    
+    .mobile-info-label {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+    
+    .mobile-info-value {
+        font-size: 15px;
+        padding-left: 10px;
+    }
+    
+    .blood-group-badge {
+        font-size: 13px;
+        padding: 5px 12px;
+    }
+}
+
+/* Landscape Mobile */
+@media (max-width: 768px) and (orientation: landscape) {
+    .page-header {
+        padding: 15px;
+    }
+    
+    .stats-row {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+</style>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2>🩸 Approved Donation Requests</h2>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-value">{{ donations|length }}</div>
+            <div class="stat-label">Total Approved</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🩸</div>
+            <div class="stat-value">{{ donations|length }}</div>
+            <div class="stat-label">Ready to Donate</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏰</div>
+            <div class="stat-value">24/7</div>
+            <div class="stat-label">Service</div>
+        </div>
+    </div>
+
+    {% if donations %}
+    <!-- Desktop Table View -->
+    <div class="table-section">
+        <div class="table-header">
+            <h3>Approved Donors</h3>
+            <div class="donation-count">{{ donations|length }} Donors</div>
+        </div>
+        <div class="table-container">
+            <table class="table table-bordered align-middle">
+                <thead class="table-danger">
+                    <tr>
+                        <th>Donor Name</th>
+                        <th>Blood Group</th>
+                        <th>Phone</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in donations %}
+                    <tr>
+                        <td>{{ d.user_name }}</td>
+                        <td><span class="blood-group-badge">{{ d.blood_group }}</span></td>
+                        <td>{{ d.phone }}</td>
+                        <td>
+                            <a href="{% url 'mark_donation' d.id %}"
+                               class="btn-mark-donation">
+                                Mark Donation
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="mobile-cards-container">
+        {% for d in donations %}
+        <div class="mobile-card">
+            <div class="mobile-card-header">
+                <span class="donor-name">{{ d.user_name }}</span>
+                <span class="blood-group-badge">{{ d.blood_group }}</span>
+            </div>
+            <div class="mobile-card-body">
+                <div class="mobile-info-row">
+                    <span class="mobile-info-label">Phone:</span>
+                    <span class="mobile-info-value">{{ d.phone }}</span>
+                </div>
+            </div>
+            <div class="mobile-card-footer">
+                <a href="{% url 'mark_donation' d.id %}"
+                   class="btn-mark-donation">
+                    Mark Donation
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <h3>No Approved Donations</h3>
+        <p>There are currently no approved donation requests to display.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

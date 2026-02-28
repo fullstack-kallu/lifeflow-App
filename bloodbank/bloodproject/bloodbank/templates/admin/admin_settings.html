@@ -1,0 +1,191 @@
+{% extends "admin/admin_header.html" %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">⚙️ System Settings</h2>
+            <p class="text-muted mb-0">Configure system preferences and settings</p>
+        </div>
+    </div>
+
+    <!-- Settings Form -->
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- General Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">🏢 General Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">System Name</label>
+                        <input type="text" class="form-control" name="system_name" value="{{ settings.system_name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Contact Email</label>
+                        <input type="email" class="form-control" name="contact_email" value="{{ settings.contact_email }}" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">🔔 Notification Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="emergency_notification" id="emergency_notification" {% if settings.emergency_notification %}checked{% endif %}>
+                            <label class="form-check-label" for="emergency_notification">
+                                Enable Emergency Notifications
+                            </label>
+                        </div>
+                        <small class="text-muted">Send notifications for emergency blood requests</small>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="donation_reminders" id="donation_reminders" checked>
+                            <label class="form-check-label" for="donation_reminders">
+                                Enable Donation Reminders
+                            </label>
+                        </div>
+                        <small class="text-muted">Send reminders for upcoming donation appointments</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approval Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">✅ Approval Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="auto_approval" id="auto_approval" {% if settings.auto_approval %}checked{% endif %}>
+                            <label class="form-check-label" for="auto_approval">
+                                Auto-approve Hospital Registrations
+                            </label>
+                        </div>
+                        <small class="text-muted">Automatically approve new hospital registrations</small>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="require_verification" id="require_verification" checked>
+                            <label class="form-check-label" for="require_verification">
+                                Require Document Verification
+                            </label>
+                        </div>
+                        <small class="text-muted">Require document verification for hospitals</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">🔧 System Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Donation Eligibility Period (Days)</label>
+                        <input type="number" class="form-control" name="eligibility_period" value="90" min="30" max="180">
+                        <small class="text-muted">Minimum days between donations</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Emergency Response Time (Hours)</label>
+                        <input type="number" class="form-control" name="emergency_response_time" value="24" min="1" max="72">
+                        <small class="text-muted">Maximum response time for emergency requests</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Maximum Daily Donations per Hospital</label>
+                        <input type="number" class="form-control" name="max_daily_donations" value="50" min="10" max="200">
+                        <small class="text-muted">Limit daily donation capacity</small>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="maintenance_mode" id="maintenance_mode" {% if settings.maintenance_mode %}checked{% endif %}>
+                            <label class="form-check-label" for="maintenance_mode">
+                                Maintenance Mode
+                            </label>
+                        </div>
+                        <small class="text-muted">Enable maintenance mode (users cannot access)</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">📧 Email Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">SMTP Server</label>
+                        <input type="text" class="form-control" name="smtp_server" value="smtp.gmail.com" placeholder="smtp.example.com">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">SMTP Port</label>
+                        <input type="number" class="form-control" name="smtp_port" value="587" placeholder="587">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email Username</label>
+                        <input type="email" class="form-control" name="email_username" placeholder="your-email@example.com">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email Password</label>
+                        <input type="password" class="form-control" name="email_password" placeholder="Your email password">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex gap-2 justify-content-end">
+                    <button type="button" class="btn btn-outline-secondary" onclick="resetSettings()">
+                        <i class="fas fa-undo"></i> Reset to Defaults
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function resetSettings() {
+    if (confirm('Are you sure you want to reset all settings to default values?')) {
+        // Reset form to default values
+        document.querySelector('input[name="system_name"]').value = 'LifeFlow Blood Donation Platform';
+        document.querySelector('input[name="contact_email"]').value = 'admin@lifeflow.com';
+        document.querySelector('input[name="eligibility_period"]').value = '90';
+        document.querySelector('input[name="emergency_response_time"]').value = '24';
+        document.querySelector('input[name="max_daily_donations"]').value = '50';
+
+        // Reset checkboxes
+        document.getElementById('emergency_notification').checked = true;
+        document.getElementById('donation_reminders').checked = true;
+        document.getElementById('auto_approval').checked = false;
+        document.getElementById('require_verification').checked = true;
+        document.getElementById('maintenance_mode').checked = false;
+    }
+}
+</script>
+{% endblock %}

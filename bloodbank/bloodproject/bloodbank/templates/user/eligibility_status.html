@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Eligibility Status</title>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet"
+     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            overflow-x: hidden;
+            transition: 0.4s;
+        }
+
+        body.dark {
+            background: #121212;
+            color: white;
+        }
+
+        /* PARTICLES */
+        #particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        body.dark .header {
+            background: #1e1e1e;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-icon {
+            font-size: 18px;
+            color: #d10000;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .back-icon:hover {
+            transform: translateX(-5px);
+            color: #a00000;
+        }
+
+        body.dark .back-icon {
+            color: #ff4b4b;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 20px;
+            color: #d10000; 
+        }
+
+        .heartbeat {
+            color: #d10000;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .toggle-btn {
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* CARD */
+        .card {
+            max-width: 500px;
+            margin: 60px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(209,0,0,0.2);
+            text-align: center;
+            position: relative;
+            transition: 0.4s;
+        }
+
+        body.dark .card {
+            background: #1f1f1f;
+            box-shadow: 0 10px 30px rgba(255,0,0,0.3);
+        }
+
+        .card:hover {
+            box-shadow: 0 0 25px rgba(255,0,0,0.6);
+        }
+
+        /* Blood Drop */
+        .blood-drop {
+            width: 60px;
+            animation: dropFloat 3s infinite ease-in-out;
+        }
+
+        @keyframes dropFloat {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .eligible {
+            color: green;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .not-eligible {
+            color: #d10000;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .btn {
+            margin-top: 20px;
+            padding: 12px 20px;
+            border-radius: 6px;
+            background: #d10000;
+            color: #fff;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(209,0,0,0.5);
+        }
+
+    </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <!-- BACK ICON -->
+        <a href="{% url 'index' %}" class="back-icon">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+
+        <div class="logo">
+            <i class="fas fa-tint "></i> LifeFlow
+        </div>
+    </div>
+
+    <div class="toggle-btn" onclick="toggleDarkMode()">
+        <i class="fas fa-moon"></i>
+    </div>
+</div>
+
+<!-- CARD -->
+<div class="card">
+
+    <svg class="blood-drop" viewBox="0 0 64 64">
+        <path fill="#d10000"
+         d="M32 2C32 2 12 28 12 40a20 20 0 0040 0C52 28 32 2 32 2z"/>
+    </svg>
+
+    <h2>Donation Eligibility Status</h2>
+
+    {% if can_donate %}
+        <div class="eligible">✅ You are Eligible to Donate</div>
+        <a href="{% url 'donate' %}" class="btn">Donate Blood</a>
+    {% else %}
+        <div class="not-eligible">❌ Not Eligible to Donate</div>
+        <p>
+            Last Donation: {{ user.last_donation_date }} <br>
+            Next Eligible: {{ next_eligible_date }} <br>
+            Remaining Days: {{ remaining_days }}
+        </p>
+    {% endif %}
+
+</div>
+
+<script>
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+for(let i=0;i<80;i++){
+    particles.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        size: Math.random()*3,
+        speedY: Math.random()*1+0.5
+    });
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="rgba(255,0,0,0.2)";
+    particles.forEach(p=>{
+        p.y+=p.speedY;
+        if(p.y>canvas.height) p.y=0;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+        ctx.fill();
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+function toggleDarkMode(){
+    document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>

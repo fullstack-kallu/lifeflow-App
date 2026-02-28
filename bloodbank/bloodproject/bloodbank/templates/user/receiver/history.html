@@ -1,0 +1,148 @@
+{% extends 'header.html' %}
+{% block content %}
+
+<style>
+
+/* Page Styling */
+.history-container {
+    padding: 40px 20px;
+}
+
+/* Title */
+.history-title {
+    font-weight: 700;
+    color: #d10000;
+    margin-bottom: 25px;
+}
+
+/* Card */
+.history-card {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(209,0,0,0.1);
+    padding: 25px;
+}
+
+/* Table Styling */
+.table-custom {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-custom thead {
+    background: #d10000;
+    color: white;
+}
+
+.table-custom th,
+.table-custom td {
+    padding: 12px 15px;
+    text-align: center;
+}
+
+.table-custom tbody tr {
+    transition: 0.3s;
+}
+
+.table-custom tbody tr:hover {
+    background: #fff5f5;
+}
+
+/* Status Badges */
+.badge-status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-PENDING {
+    background: #ffc107;
+    color: #000;
+}
+
+.status-APPROVED {
+    background: #28a745;
+    color: white;
+}
+
+.status-REJECTED {
+    background: #dc3545;
+    color: white;
+}
+
+.status-COMPLETED {
+    background: #007bff;
+    color: white;
+}
+
+/* Empty Message */
+.empty-message {
+    padding: 30px;
+    text-align: center;
+    color: #777;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .table-responsive {
+        overflow-x: auto;
+    }
+}
+
+</style>
+
+<div class="container history-container">
+
+    <h2 class="history-title">
+        <i class="fas fa-history"></i> Blood Request History
+    </h2>
+
+    <div class="history-card">
+
+        {% if history %}
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Hospital</th>
+                        <th>Blood Group</th>
+                        <th>Units</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Time Slot</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in history %}
+                    <tr>
+                        <td>{{ r.hospital.hospital_name }}</td>
+                        <td><strong class="text-danger">{{ r.blood_group }}</strong></td>
+                        <td>{{ r.units }}</td>
+                        <td>
+                            <span class="badge-status status-{{ r.status }}">
+                                {{ r.status }}
+                            </span>
+                        </td>
+                        <td>{{ r.assigned_date|default:"-" }}</td>
+                        <td>{{ r.time_slot|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="empty-message">
+            <i class="fas fa-exclamation-circle fa-2x mb-3 text-muted"></i>
+            <p>No blood requests found</p>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,306 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,700" rel="stylesheet">
+
+<style>
+:root{
+  --spacing-s: 8px;
+  --spacing-m: 16px;
+  --spacing-l: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 64px;
+  --text-dark: #333333;
+  --text-light: #666666;
+  --text-lighter: #999999;
+  --width-container: 1200px;
+  --background-light: #ffffff;
+  --paper-color: #f8f8f8;
+  --paper-accent: #e8e8e8;
+}
+
+/* RESET */
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* FILTER BUTTONS */
+.filter-bar{
+  text-align:center;
+  margin: 20px 0 40px;
+  position: relative;
+  z-index: 10;
+}
+
+.filter-bar button{
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 5px;
+  border: none;
+}
+
+.btn-upcoming{ background:#2ecc71; color:#fff; }
+.btn-ongoing{ background:#f1c40f; color:#000; }
+.btn-completed{ background:#e63946; color:#fff; }
+.btn-all{ background:#ecf0f1; color:#333; }
+
+/* HERO */
+.hero-section{
+  background: var(--background-light);
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-l) var(--spacing-l);
+  position: relative;
+  overflow: hidden;
+}
+
+/* NEWSPAPER BACKGROUND ELEMENTS */
+.newspaper-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0.6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.newspaper-bg::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    /* Newspaper clippings scattered in background */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Crect x='10' y='10' width='180' height='180' fill='%23f8f8f8' stroke='%23e0e0e0' stroke-width='2' transform='rotate(15 100 100)'/%3E%3Ctext x='100' y='60' text-anchor='middle' font-family='serif' font-size='14' fill='%23666666'%3EBLOOD DRIVE%3C/text%3E%3Ctext x='100' y='80' text-anchor='middle' font-family='serif' font-size='10' fill='%23999999'%3EJune 2023%3C/text%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='150' viewBox='0 0 180 150'%3E%3Crect x='10' y='10' width='160' height='130' fill='%23f5f5f5' stroke='%23e0e0e0' stroke-width='2' transform='rotate(-10 90 75)'/%3E%3Ctext x='90' y='50' text-anchor='middle' font-family='serif' font-size='12' fill='%23666666'%3ESAVE LIVES%3C/text%3E%3Ctext x='90' y='70' text-anchor='middle' font-family='serif' font-size='8' fill='%23999999'%3EOne donation can save%3C/text%3E%3Ctext x='90' y='85' text-anchor='middle' font-family='serif' font-size='8' fill='%23999999'%3Eup to three lives%3C/text%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='180' viewBox='0 0 220 180'%3E%3Crect x='10' y='10' width='200' height='160' fill='%23f8f8f8' stroke='%23e0e0e0' stroke-width='2' transform='rotate(8 110 90)'/%3E%3Ctext x='110' y='60' text-anchor='middle' font-family='serif' font-size='14' fill='%23666666'%3EDONORS NEEDED%3C/text%3E%3Ctext x='110' y='80' text-anchor='middle' font-family='serif' font-size='10' fill='%23999999'%3EType O negative critical%3C/text%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='160' viewBox='0 0 190 160'%3E%3Crect x='10' y='10' width='170' height='140' fill='%23f5f5f5' stroke='%23e0e0e0' stroke-width='2' transform='rotate(-12 95 80)'/%3E%3Ctext x='95' y='50' text-anchor='middle' font-family='serif' font-size='12' fill='%23666666'%3ECOMMUNITY HEROES%3C/text%3E%3Ctext x='95' y='70' text-anchor='middle' font-family='serif' font-size='8' fill='%23999999'%3E200+ donors at%3C/text%3E%3Ctext x='95' y='85' text-anchor='middle' font-family='serif' font-size='8' fill='%23999999'%3Eyesterday's event%3C/text%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 15% auto;
+  background-position: 
+    10% 20%,
+    80% 30%,
+    20% 70%,
+    85% 80%;
+}
+
+/* GRID */
+.card-grid{
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: var(--spacing-l);
+  max-width: var(--width-container);
+  width: 100%;
+  position: relative;
+  z-index: 5;
+}
+
+@media(min-width: 540px){
+  .card-grid{ grid-template-columns: repeat(2, 1fr); }
+}
+@media(min-width: 960px){
+  .card-grid{ grid-template-columns: repeat(4, 1fr); }
+}
+
+/* CARD */
+.card{
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before{
+  content:'';
+  display:block;
+  padding-bottom:130%;
+}
+
+/* IMAGE */
+.card__background{
+  position:absolute;
+  inset:0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: var(--spacing-l);
+  filter: brightness(0.75) saturate(1.2) contrast(0.85);
+  transform-origin: center;
+  transform: scale(1) translateZ(0);
+  transition: filter 200ms linear, transform 200ms linear;
+}
+
+/* HOVER */
+.card:hover .card__background{
+  transform: scale(1.05);
+}
+
+.card-grid:hover > .card:not(:hover) .card__background{
+  filter: brightness(0.5) saturate(0.5) contrast(1.2) blur(20px);
+}
+
+/* CONTENT */
+.card__content{
+  position:absolute;
+  inset:0;
+  padding: var(--spacing-l);
+  color:#fff;
+}
+
+.card__category{
+  color: rgba(255,255,255,0.8);
+  font-size: 1rem;
+  margin-bottom: var(--spacing-m);
+  text-transform: uppercase;
+}
+
+.card__heading{
+  color: #fff;
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+/* STATUS BUTTON */
+.status-btn{
+  position:absolute;
+  top:16px;
+  right:16px;
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+  z-index:6;
+}
+
+.status-upcoming{ background:#2ecc71; color:#fff; }
+.status-ongoing{ background:#f1c40f; color:#000; }
+.status-completed{ background:#e63946; color:#fff; }
+
+/* COMPLETED RIBBON */
+.ribbon-completed{
+  position:absolute;
+  top:45px;
+  left:-70px;
+  width:260px;
+  background:rgba(230,57,70,.9);
+  color:#fff;
+  text-align:center;
+  padding:10px 0;
+  font-weight:bold;
+  letter-spacing:1px;
+  transform:rotate(-45deg);
+  z-index:5;
+  opacity:.8;
+  animation:ribbonSlide .8s ease-out forwards;
+}
+
+@keyframes ribbonSlide{
+  from{ transform:rotate(-45deg) translateY(-40px); opacity:0; }
+  to{ transform:rotate(-45deg) translateY(0); opacity:.8; }
+}
+
+.card:hover .ribbon-completed{
+  opacity:1;
+}
+
+/* Page title */
+.page-title {
+  text-align: center;
+  margin-bottom: var(--spacing-xl);
+  color: var(--text-dark);
+  font-size: 2.5rem;
+  font-weight: 700;
+  position: relative;
+  z-index: 10;
+}
+
+/* Empty state message */
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-xl);
+  color: var(--text-light);
+  font-size: 1.2rem;
+  grid-column: 1 / -1;
+}
+</style>
+
+<!-- PAGE TITLE -->
+<h2 class="page-title">🩸 Blood Camp Announcements</h2>
+
+<!-- FILTER BUTTONS -->
+<div class="filter-bar">
+  <button class="btn-upcoming" onclick="filterCards('UPCOMING')">Upcoming</button>
+  <button class="btn-ongoing" onclick="filterCards('ONGOING')">Ongoing</button>
+  <button class="btn-completed" onclick="filterCards('COMPLETED')">Completed</button>
+  <button class="btn-all" onclick="filterCards('ALL')">All</button>
+</div>
+
+<section class="hero-section">
+  <!-- NEWSPAPER BACKGROUND -->
+  <div class="newspaper-bg"></div>
+  
+  <div class="card-grid">
+
+    {% for camp in camps %}
+    <div class="card" data-status="{{ camp.status }}">
+
+      {% if camp.status == 'UPCOMING' %}
+        <div class="status-btn status-upcoming">UPCOMING</div>
+      {% elif camp.status == 'ONGOING' %}
+        <div class="status-btn status-ongoing">ONGOING</div>
+      {% elif camp.status == 'COMPLETED' %}
+        <div class="status-btn status-completed">COMPLETED</div>
+        <div class="ribbon-completed">COMPLETED</div>
+      {% endif %}
+
+      <div class="card__background"
+           style="
+           background-image:
+           linear-gradient(135deg, rgba(193,18,31,.85), rgba(255,255,255,.85)),
+           url('{% static 'assets/img/card.jpg' %}');
+           ">
+      </div>
+
+      <div class="card__content">
+        <p class="card__category">{{ camp.organizer_name }}</p>
+        <h3 class="card__heading">{{ camp.title }}</h3>
+
+        <p style="font-size:14px;">
+          {{ camp.description }} <br><br>
+          📍 {{ camp.location }} <br>
+          📅 {{ camp.camp_date }} <br>
+          ⏰ {{ camp.start_time }} - {{ camp.end_time }}
+
+          {% if camp.status == 'COMPLETED' %}
+            <br>❤️ Donors: {{ camp.donors_count }}
+            <br>🩸 Units: {{ camp.units_collected }}
+          {% endif %}
+        </p>
+      </div>
+
+    </div>
+    {% empty %}
+      <div class="empty-state">No camps announced yet</div>
+    {% endfor %}
+
+  </div>
+</section>
+
+<script>
+function filterCards(status){
+  document.querySelectorAll('.card').forEach(card=>{
+    const s = card.dataset.status;
+    card.style.display = (status === 'ALL' || s === status) ? 'block' : 'none';
+  });
+}
+</script>
+
+{% endblock %}

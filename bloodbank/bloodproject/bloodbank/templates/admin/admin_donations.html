@@ -1,0 +1,148 @@
+{% extends "admin/admin_header.html" %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">🩸 Donations Management</h2>
+            <p class="text-muted mb-0">Monitor and manage all blood donation requests</p>
+        </div>
+        <div class="text-end">
+            <small class="text-muted">Total: {{ donations|length }} donations</small>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">🔍 Filter Donations</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+                        {% for status in status_choices %}
+                        <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Blood Group</label>
+                    <select name="blood_group" class="form-select">
+                        <option value="">All Groups</option>
+                        {% for group in blood_groups %}
+                        <option value="{{ group }}" {% if selected_blood_group == group %}selected{% endif %}>{{ group }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Hospital</label>
+                    <select name="hospital" class="form-select">
+                        <option value="">All Hospitals</option>
+                        {% for hospital in hospitals %}
+                        <option value="{{ hospital.id }}" {% if selected_hospital == hospital.id|stringformat:"s" %}selected{% endif %}>{{ hospital.hospital_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">Filter</button>
+                    <a href="{% url 'admin_donations' %}" class="btn btn-outline-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Donations Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">📋 Donation Requests</h5>
+        </div>
+        <div class="card-body">
+            {% if donations %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Donor</th>
+                            <th>Blood Group</th>
+                            <th>Hospital</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donation in donations %}
+                        <tr>
+                            <td>{{ donation.id }}</td>
+                            <td>
+                                <strong>{{ donation.user_name }}</strong><br>
+                                <small class="text-muted">{{ donation.email }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-danger">{{ donation.blood_group }}</span>
+                            </td>
+                            <td>{{ donation.hospital.hospital_name }}</td>
+                            <td>
+                                {% if donation.status == 'PENDING' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% elif donation.status == 'APPROVED' %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% elif donation.status == 'COMPLETED' %}
+                                    <span class="badge bg-info">Completed</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ donation.created_at|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary btn-sm" onclick="viewDetails({{ donation.id }})">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No donations found</h5>
+                <p class="text-muted">Try adjusting your filters</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Donation Details Modal -->
+<div class="modal fade" id="donationModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Donation Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="donationDetails">
+                <!-- Details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewDetails(button) {
+    const donationId = button.getAttribute('data-donation-id');
+    // This would typically make an AJAX call to get donation details
+    // For now, just show the modal
+    $('#donationModal').modal('show');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,248 @@
+{% extends "admin/admin_header.html" %}
+{% block content %}
+
+<style>
+
+/* Background */
+.page-container {
+    padding: 30px;
+    background: linear-gradient(135deg, #eef2f7, #d9e4f5);
+    min-height: 100vh;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {opacity:0; transform:translateY(10px);}
+    to {opacity:1; transform:translateY(0);}
+}
+
+/* Title */
+.page-title{
+    font-weight:700;
+    color:#2c3e50;
+    margin-bottom:20px;
+}
+
+/* Card */
+.card{
+    border-radius:20px;
+    border:none;
+    box-shadow:0 10px 25px rgba(0,0,0,0.06);
+}
+
+.card-header{
+    background:linear-gradient(90deg,#e74a3b,#c0392b);
+    color:white;
+    border-radius:20px 20px 0 0;
+}
+
+/* Table */
+.table{
+    border-radius:15px;
+    overflow:hidden;
+}
+
+.table thead{
+    background:#2c3e50;
+    color:white;
+}
+
+.table tbody tr{
+    transition:0.25s ease;
+}
+
+.table tbody tr:hover{
+    background:#f4f8ff;
+    transform:scale(1.01);
+}
+
+/* Status badges */
+.badge-approved{
+    background:#1cc88a;
+    color:white;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+}
+
+.badge-pending{
+    background:#f6c23e;
+    color:white;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+}
+
+/* Buttons */
+.btn-action{
+    padding:5px 14px;
+    border-radius:50px;
+    font-size:13px;
+    text-decoration:none;
+    transition:0.3s;
+}
+
+.btn-approve{
+    border:1px solid #1cc88a;
+    color:#1cc88a;
+}
+
+.btn-approve:hover{
+    background:#1cc88a;
+    color:white;
+}
+
+.btn-reject{
+    border:1px solid #e74a3b;
+    color:#e74a3b;
+}
+
+.btn-reject:hover{
+    background:#e74a3b;
+    color:white;
+}
+
+/* Empty */
+.empty-box{
+    padding:40px;
+    text-align:center;
+    color:#6c757d;
+    font-size:18px;
+}
+
+</style>
+
+
+<div class="page-container">
+    <div class="card shadow">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">Pending Hospital Registrations</h5>
+        </div>
+
+        <div class="card-body">
+            {% if pending_hospitals %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Hospital Name</th>
+                            <th>District</th>
+                            <th>Contact</th>
+                            <th>Status</th>
+                            <th style="width: 180px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in pending_hospitals %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ h.hospital_name }}</td>
+                            <td>{{ h.district }}</td>
+                            <td>{{ h.contact_number }}</td>
+                            <td>
+                                <span class="badge badge-pending">Pending</span>
+                            </td>
+                            <td>
+                                <!-- Approve -->
+                                <a href="{% url 'approve_hospital' h.id %}"
+                                   class="btn btn-sm btn-approve"
+                                   onclick="return confirm('Approve this hospital?')">
+                                    Approve
+                                </a>
+
+                                <!-- Reject -->
+                                <a href="{% url 'reject_hospital' h.id %}"
+                                   class="btn btn-sm btn-reject"
+                                   onclick="return confirm('Reject this hospital?')">
+                                    Reject
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="text-center text-muted mb-0">
+                    No pending hospitals 🎉
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<h2 class="page-title">🏥 Registered Hospitals</h2>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Hospital Requests</h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Hospital Name</th>
+                    <th>District</th>
+                    <th>Contact</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for h in hospitals %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><strong>{{ h.hospital_name }}</strong></td>
+                <td>{{ h.district }}</td>
+                <td>{{ h.contact_number }}</td>
+                <td>{{ h.email }}</td>
+
+                <td>
+                    {% if h.is_approved %}
+                        <span class="badge-approved">Approved</span>
+                    {% else %}
+                        <span class="badge-pending">Pending</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if not h.is_approved %}
+                        <a href="{% url 'approve_hospital' h.id %}" class="btn-action btn-approve">
+                            ✔ Approve
+                        </a>
+                        <a href="{% url 'reject_hospital' h.id %}" class="btn-action btn-reject">
+                            ✖ Reject
+                        </a>
+                    {% else %}
+                        <span style="color:#999;">No Action</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">
+                    <div class="empty-box">
+                        🏥 No hospital requests available
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+
+        </table>
+        </div>
+
+    </div>
+</div>
+
+</div>
+
+{% endblock %}

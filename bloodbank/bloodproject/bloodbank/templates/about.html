@@ -1,0 +1,493 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About LifeFlow | Blood Donation Management</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+{% block extra_css %}
+<style>
+:root{
+    --red:#E63946;
+    --dark:#2D3436;
+    --muted:#636E72;
+}
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Plus Jakarta Sans',sans-serif;
+}
+
+/* PAGE BACKGROUND */
+body{
+    background:url("{% static 'assets/img/image.png' %}") center/cover no-repeat;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:40px 20px;
+}
+
+/* MAIN CONTAINER */
+.container{
+    width:100%;
+    max-width:1200px;
+    background:#ffffff;
+    border-radius:28px;
+    box-shadow:0 30px 80px rgba(0,0,0,0.15);
+    overflow:hidden;
+}
+
+/* HEADER */
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:32px 60px;
+}
+
+.logo{
+    font-size:26px;
+    font-weight:800;
+    color:var(--red);
+}
+
+nav{
+    display:flex;
+    gap:35px;
+}
+
+nav a{
+    text-decoration:none;
+    color:var(--dark);
+    font-weight:600;
+}
+
+nav a.active {
+    color: var(--red);
+}
+
+.btn-try{
+    background:var(--red);
+    color:white;
+    padding:12px 28px;
+    border:none;
+    border-radius:50px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+/* HERO */
+.hero{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:40px 60px 20px;
+    gap:40px;
+}
+
+.hero-text{
+    max-width:520px;
+}
+
+.hero-text h1{
+    font-size:46px;
+    font-weight:800;
+    color:var(--dark);
+    line-height:1.2;
+    margin-bottom:20px;
+}
+
+.hero-text p{
+    font-size:18px;
+    color:var(--muted);
+    line-height:1.6;
+    margin-bottom:30px;
+}
+
+.btn-hero{
+    background:var(--red);
+    color:white;
+    padding:16px 38px;
+    border:none;
+    border-radius:50px;
+    font-size:17px;
+    font-weight:700;
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-block;
+}
+
+.hero-image img{
+    width:460px;
+    max-width:100%;
+}
+
+/* ABOUT SECTIONS */
+.about-section {
+    padding: 40px 60px;
+}
+
+.about-section h2 {
+    font-size:32px;
+    font-weight:800;
+    color:var(--dark);
+    margin-bottom:20px;
+    position:relative;
+    padding-bottom:15px;
+}
+
+.about-section h2:after {
+    content:"";
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:60px;
+    height:4px;
+    background:var(--red);
+    border-radius:2px;
+}
+
+.about-section p {
+    font-size:18px;
+    color:var(--muted);
+    line-height:1.7;
+    margin-bottom:25px;
+}
+
+/* MISSION VISION */
+.mission-vision {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:30px;
+    padding: 0 60px 40px;
+}
+
+.mission-vision-card {
+    background:#fafafa;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.06);
+}
+
+.mission-vision-card h3 {
+    font-size:24px;
+    font-weight:800;
+    color:var(--red);
+    margin-bottom:15px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.mission-vision-card p {
+    font-size:16px;
+    color:var(--muted);
+    line-height:1.6;
+}
+
+/* TEAM */
+.team {
+    padding: 0 60px 40px;
+}
+
+.team h2 {
+    font-size:32px;
+    font-weight:800;
+    color:var(--dark);
+    margin-bottom:30px;
+    position:relative;
+    padding-bottom:15px;
+}
+
+.team h2:after {
+    content:"";
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:60px;
+    height:4px;
+    background:var(--red);
+    border-radius:2px;
+}
+
+.team-members {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:25px;
+}
+
+.team-member {
+    text-align:center;
+    background:#fafafa;
+    border-radius:20px;
+    padding:25px 15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.06);
+    transition:transform 0.3s ease;
+}
+
+.team-member:hover {
+    transform:translateY(-5px);
+}
+
+.team-member img {
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    object-fit:cover;
+    margin-bottom:15px;
+    border:4px solid var(--red);
+}
+
+.team-member h4 {
+    font-size:18px;
+    font-weight:700;
+    color:var(--dark);
+    margin-bottom:5px;
+}
+
+.team-member p {
+    font-size:14px;
+    color:var(--muted);
+    margin-bottom:0;
+}
+
+/* VALUES */
+.values {
+    padding: 0 60px 40px;
+}
+
+.values h2 {
+    font-size:32px;
+    font-weight:800;
+    color:var(--dark);
+    margin-bottom:30px;
+    position:relative;
+    padding-bottom:15px;
+}
+
+.values h2:after {
+    content:"";
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:60px;
+    height:4px;
+    background:var(--red);
+    border-radius:2px;
+}
+
+.value-cards {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:25px;
+}
+
+.value-card {
+    background:white;
+    border-radius:18px;
+    padding:25px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:15px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.08);
+}
+
+.value-icon {
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    background:#FFEDEE;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    color:var(--red);
+}
+
+.value-card h4 {
+    font-size:18px;
+    font-weight:700;
+    color:var(--dark);
+}
+
+.value-card p {
+    font-size:15px;
+    color:var(--muted);
+    line-height:1.5;
+}
+
+/* FOOTER NOTE */
+.footer-note{
+    text-align:center;
+    padding:30px 60px;
+    font-weight:600;
+    color:var(--muted);
+    background:#fafafa;
+}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+    .hero{
+        flex-direction:column;
+        text-align:center;
+    }
+    .mission-vision, .team-members, .value-cards {
+        grid-template-columns:1fr 1fr;
+    }
+    nav{display:none;}
+}
+
+@media(max-width:768px){
+    .mission-vision, .team-members, .value-cards {
+        grid-template-columns:1fr;
+    }
+    .hero-text h1{font-size:34px;}
+    .about-section, .mission-vision, .team, .values {
+        padding: 30px;
+    }
+}
+</style>
+{% endblock %}
+</head>
+
+<body>
+
+<!-- MAIN HERO CONTAINER -->
+<div class="container">
+
+<header>
+    <div class="logo"> LifeFlow</div>
+    <nav>
+        <a href="{% url 'landing' %}">Home</a>
+        <a href="{% url 'about' %}" >About Us</a>
+        <a href="{% url 'gallery' %}">Gallery</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <button class="btn-try"><a href="{% url 'welcome' %}" class="btn-hero">Get Started</a></button>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-text">
+        <h1>About LifeFlow</h1>
+        <p>
+            We're on a mission to revolutionize blood donation management and save lives through innovative technology and community engagement.
+        </p>
+        <a href="{% url 'welcome' %}" class="btn-hero">Join Our Mission</a>
+    </div>
+
+    <div class="hero-image">
+        <img src="{% static 'assets/img/img3.png' %}" alt="Blood Donation Illustration">
+    </div>
+</section>
+
+<section class="about-section">
+    <h2>Our Story</h2>
+    <p>
+        LifeFlow began in 2018 when our founders witnessed firsthand the critical blood shortages at local hospitals during emergencies. What started as a small initiative to connect willing donors with patients in need has grown into a comprehensive platform that serves over 850,000 donors and 12,000+ healthcare facilities worldwide.
+    </p>
+    <p>
+        We believe that technology can bridge the gap between those who need blood and those who can donate. Our platform streamlines the entire process, from donor registration to emergency blood requests, ensuring that the right blood type reaches the right patient at the right time.
+    </p>
+</section>
+
+<div class="mission-vision">
+    <div class="mission-vision-card">
+        <h3>🎯 Our Mission</h3>
+        <p>
+            To create a seamless connection between blood donors and healthcare facilities, ensuring no life is lost due to blood shortages. We're committed to making blood donation accessible, efficient, and safe for everyone involved.
+        </p>
+    </div>
+
+    <div class="mission-vision-card">
+        <h3>🌟 Our Vision</h3>
+        <p>
+            A world where blood shortages are eliminated, and every patient receives the blood they need when they need it. We envision a global network of donors and healthcare facilities working together to save lives.
+        </p>
+    </div>
+</div>
+
+<section class="values">
+    <h2>Our Values</h2>
+    <div class="value-cards">
+        <div class="value-card">
+            <div class="value-icon">❤️</div>
+            <h4>Compassion</h4>
+            <p>We approach our work with empathy and understanding, recognizing the human impact of every blood donation.</p>
+        </div>
+
+        <div class="value-card">
+            <div class="value-icon">🔬</div>
+            <h4>Innovation</h4>
+            <p>We continuously improve our platform with cutting-edge technology to make blood donation more efficient.</p>
+        </div>
+
+        <div class="value-card">
+            <div class="value-icon">🤝</div>
+            <h4>Collaboration</h4>
+            <p>We foster partnerships between donors, hospitals, and blood banks to create a unified life-saving network.</p>
+        </div>
+
+        <div class="value-card">
+            <div class="value-icon">🛡️</div>
+            <h4>Safety</h4>
+            <p>We prioritize the health and safety of both donors and recipients through rigorous screening and secure processes.</p>
+        </div>
+
+        <div class="value-card">
+            <div class="value-icon">🌍</div>
+            <h4>Accessibility</h4>
+            <p>We're committed to making blood donation accessible to all, regardless of location or background.</p>
+        </div>
+
+        <div class="value-card">
+            <div class="value-icon">📈</div>
+            <h4>Impact</h4>
+            <p>We measure our success by the lives we save and the communities we strengthen through our work.</p>
+        </div>
+    </div>
+</section>
+
+<section class="team">
+    <h2>Our Leadership Team</h2>
+    <div class="team-members">
+        <div class="team-member">
+            <img src="{% static 'assets/img/team1.jpg' %}" alt="Team Member">
+            <h4>Dr. Sarah Johnson</h4>
+            <p>CEO & Co-Founder</p>
+        </div>
+
+        <div class="team-member">
+            <img src="{% static 'assets/img/team2.jpg' %}" alt="Team Member">
+            <h4>Michael Chen</h4>
+            <p>CTO & Co-Founder</p>
+        </div>
+
+        <div class="team-member">
+            <img src="{% static 'assets/img/team3.jpg' %}" alt="Team Member">
+            <h4>Emily Rodriguez</h4>
+            <p>Director of Operations</p>
+        </div>
+
+        <div class="team-member">
+            <img src="{% static 'assets/img/team4.jpg' %}" alt="Team Member">
+            <h4>Dr. James Williams</h4>
+            <p>Medical Director</p>
+        </div>
+    </div>
+</section>
+
+<div class="footer-note">
+    Join us in our mission to save lives through blood donation ❤️
+</div>
+
+</div>
+
+</body>
+</html>

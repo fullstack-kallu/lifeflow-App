@@ -1,0 +1,124 @@
+{% extends 'hospital/hos_index.html' %}
+{% block content %}
+
+<style>
+
+/* Page Container */
+.stock-container {
+    padding: 40px 20px;
+}
+
+/* Card */
+.stock-card {
+    max-width: 500px;
+    margin: auto;
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(209,0,0,0.1);
+    transition: 0.3s;
+}
+
+.stock-card:hover {
+    box-shadow: 0 15px 40px rgba(209,0,0,0.2);
+}
+
+/* Title */
+.stock-title {
+    text-align: center;
+    color: #d10000;
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+/* Labels */
+.form-label {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+/* Inputs */
+.form-control,
+.form-select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    transition: 0.3s;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #d10000;
+    box-shadow: 0 0 0 0.2rem rgba(209,0,0,0.2);
+    outline: none;
+}
+
+/* Button */
+.stock-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: #d10000;
+    color: white;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.stock-btn:hover {
+    background: #a00000;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(209,0,0,0.3);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stock-card {
+        padding: 20px;
+    }
+}
+
+</style>
+
+<div class="container stock-container">
+
+    <div class="stock-card">
+
+        <h2 class="stock-title">
+            <i class="fas fa-plus-circle"></i> Add Blood Stock
+        </h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Blood Group -->
+            <div class="mb-3">
+                <label class="form-label">Blood Group</label>
+                <select name="blood_group" class="form-select" required>
+                    {% for bg, name in blood_groups %}
+                    <option value="{{ bg }}">{{ bg }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Units -->
+            <div class="mb-4">
+                <label class="form-label">Units</label>
+                <input type="number" name="units"
+                       class="form-control"
+                       min="1" required>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="stock-btn">
+                <i class="fas fa-save"></i> Add Stock
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

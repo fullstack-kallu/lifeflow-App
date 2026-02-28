@@ -1,0 +1,1134 @@
+
+{% extends 'hospital_header.html' %}
+{% block content %}
+
+<style>
+/* ================= BACKGROUND ANIMATION ================= */
+body {
+    background: linear-gradient(270deg, #ffffff, #f8f8f8, #fff5f5);
+    background-size: 600% 600%;
+    animation: gradientBG 16s ease infinite;
+    overflow-x: hidden;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Floating shapes */
+.bg-shapes span {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    background: rgba(220, 53, 69, 0.1);
+    border-radius: 50%;
+    animation: float 25s linear infinite;
+    z-index: 0;
+}
+
+.bg-shapes span:nth-child(1){left:10%; animation-duration:30s;}
+.bg-shapes span:nth-child(2){left:35%; background:rgba(220, 53, 69, 0.15);}
+.bg-shapes span:nth-child(3){left:65%; width:80px; height:80px;}
+.bg-shapes span:nth-child(4){left:85%; background:rgba(220, 53, 69, 0.08);}
+
+@keyframes float {
+    0% { bottom:-120px; transform:rotate(0deg); }
+    100% { bottom:120%; transform:rotate(360deg); }
+}
+
+/* ================= LAYOUT ================= */
+.main-container {
+    display: flex;
+    max-width: 1600px;
+    margin: auto;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+    gap: 20px;
+}
+
+.content-container {
+    flex: 1;
+}
+
+.side-panel {
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #dc3545;
+    font-size: 28px;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+h2:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(to right, #dc3545, #a02530);
+    border-radius: 3px;
+}
+
+/* ================= CONTROLS ================= */
+.controls {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(220, 53, 69, 0.1);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    border: 1px solid #f5c6cb;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px 15px 10px 40px;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    transition: all 0.3s;
+    background-color: #fff;
+    font-size: 14px;
+}
+
+.search-box input:focus {
+    border-color: #dc3545;
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.search-box::before {
+    content: "🔍";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.filter-group {
+    min-width: 120px;
+}
+
+.filter-group select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #f5c6cb;
+    transition: all 0.3s;
+    background-color: #fff;
+    font-size: 14px;
+}
+
+.filter-group select:focus {
+    border-color: #dc3545;
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+/* ================= TABLE ================= */
+.table-container {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(220, 53, 69, 0.1);
+    overflow: hidden;
+    border: 1px solid #f5c6cb;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px;
+    border-bottom: 1px solid #f5c6cb;
+    text-align: left;
+}
+
+th {
+    background: #fff5f5;
+    font-weight: 600;
+    color: #dc3545;
+    white-space: nowrap;
+}
+
+/* ================= MOBILE CARDS ================= */
+.mobile-cards-container {
+    display: none;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.mobile-card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(220, 53, 69, 0.1);
+    border: 1px solid #f5c6cb;
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.mobile-card:hover {
+    transform: translateY(-2px);
+}
+
+.mobile-card-header {
+    padding: 15px;
+    background: #fff5f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.mobile-card-header.emergency-row {
+    animation: heartbeat 1.5s infinite;
+}
+
+.mobile-card-title {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    color: #dc3545;
+}
+
+.mobile-card-body {
+    padding: 15px;
+}
+
+.mobile-info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f5f5f5;
+}
+
+.mobile-info-row:last-child {
+    border-bottom: none;
+}
+
+.mobile-info-label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.mobile-info-value {
+    color: #212529;
+    font-size: 14px;
+}
+
+.mobile-card-footer {
+    padding: 15px;
+    display: flex;
+    gap: 10px;
+    background: #f8f9fa;
+}
+
+/* ================= ANIMATED ELEMENTS ================= */
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #dc3545, #a02530);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 10px;
+    animation: pulse 2s infinite;
+    flex-shrink: 0;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+}
+
+.receiver-cell {
+    display: flex;
+    align-items: center;
+}
+
+.blood-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #dc3545;
+    color: #fff;
+    font-weight: bold;
+    font-size: 14px;
+    animation: floatBadge 3s ease-in-out infinite;
+    display: inline-block;
+}
+
+@keyframes floatBadge {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+tr.emergency-row {
+    animation: heartbeat 1.5s infinite;
+}
+
+@keyframes heartbeat {
+    0% { background: rgba(220, 53, 69, 0.05); }
+    50% { background: rgba(220, 53, 69, 0.15); }
+    100% { background: rgba(220, 53, 69, 0.05); }
+}
+
+.emergency { color:#dc3545; font-weight:bold; }
+.normal { color:#6c757d; }
+
+.status-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.pending { background:#fff3cd; color:#856404; }
+.approved { background:#d4edda; color:#155724; }
+.rejected { background:#f8d7da; color:#721c24; }
+
+.actions { display:flex; gap:8px; flex-wrap: wrap; }
+
+.btn {
+    padding: 8px 14px;
+    border-radius: 4px;
+    color: #fff;
+    text-decoration: none;
+    transition: all 0.3s;
+    font-size: 14px;
+    display: inline-block;
+    text-align: center;
+    min-width: 80px;
+}
+
+.btn-approve { background:#28a745; }
+.btn-approve:hover:not(.disabled) { background:#218838; transform: translateY(-1px); }
+
+.btn-reject { background:#dc3545; }
+.btn-reject:hover:not(.disabled) { background:#a02530; transform: translateY(-1px); }
+
+.btn.disabled {
+    opacity:.5;
+    pointer-events:none;
+    cursor: not-allowed;
+}
+
+/* ================= SIDE PANELS ================= */
+.info-card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(220, 53, 69, 0.1);
+    overflow: hidden;
+    border: 1px solid #f5c6cb;
+}
+
+.info-card-header {
+    padding: 15px;
+    background: linear-gradient(to right, #dc3545, #a02530);
+    color: white;
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.info-card-body {
+    padding: 15px;
+}
+
+.blood-types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.blood-type {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-radius: 4px;
+    background: #fff5f5;
+    border: 1px solid #f5c6cb;
+    transition: transform 0.2s;
+}
+
+.blood-type:hover {
+    transform: scale(1.02);
+}
+
+.blood-type-icon {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dc3545;
+    color: white;
+    border-radius: 50%;
+    margin-right: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.blood-type-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.blood-type-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: #dc3545;
+}
+
+.blood-type-count {
+    font-size: 12px;
+    color: #6c757d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 15px;
+    border-radius: 8px;
+    background: #fff5f5;
+    border: 1px solid #f5c6cb;
+    transition: transform 0.2s;
+}
+
+.stat-item:hover {
+    transform: translateY(-2px);
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #dc3545;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #6c757d;
+    margin-top: 5px;
+}
+
+.image-card {
+    position: relative;
+    height: 200px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #f5c6cb;
+}
+
+.image-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 15px;
+    background: linear-gradient(to top, rgba(220, 53, 69, 0.9), transparent);
+    color: white;
+}
+
+.image-title {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.image-description {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+/* ================= RESPONSIVE DESIGN ================= */
+
+/* Large Desktop */
+@media(min-width:1400px){
+    .main-container {
+        max-width: 1800px;
+    }
+    
+    .side-panel {
+        width: 320px;
+    }
+}
+
+/* Desktop */
+@media(max-width:1200px){
+    .side-panel {
+        width: 240px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .blood-types {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Tablet */
+@media(max-width:992px){
+    .main-container {
+        flex-direction: column;
+    }
+
+    .side-panel {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 15px;
+    }
+    
+    .info-card {
+        min-width: 100%;
+    }
+    
+    .controls {
+        flex-direction: column;
+    }
+    
+    .search-box {
+        min-width: 100%;
+    }
+    
+    .filter-group {
+        min-width: 100%;
+    }
+    
+    th {
+        font-size: 14px;
+        padding: 12px 10px;
+    }
+    
+    td {
+        padding: 12px 10px;
+        font-size: 14px;
+    }
+}
+
+/* Mobile Landscape */
+@media(max-width:768px){
+    .main-container {
+        padding: 15px;
+    }
+    
+    h2 {
+        font-size: 24px;
+    }
+    
+    .controls {
+        padding: 12px;
+        gap: 10px;
+    }
+    
+    .search-box input {
+        padding: 8px 12px 8px 35px;
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+    
+    .filter-group select {
+        padding: 8px;
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+    
+    .table-container {
+        display: none;
+    }
+    
+    .mobile-cards-container {
+        display: flex;
+    }
+    
+    .mobile-card {
+        margin: 0;
+    }
+    
+    .mobile-card-header {
+        padding: 12px;
+    }
+    
+    .mobile-card-body {
+        padding: 12px;
+    }
+    
+    .mobile-card-footer {
+        padding: 12px;
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+    
+    .btn:last-child {
+        margin-bottom: 0;
+    }
+    
+    .side-panel {
+        grid-template-columns: 1fr;
+    }
+    
+    .info-card-header {
+        font-size: 14px;
+        padding: 12px;
+    }
+    
+    .info-card-body {
+        padding: 12px;
+    }
+    
+    .stat-value {
+        font-size: 20px;
+    }
+    
+    .stat-label {
+        font-size: 12px;
+    }
+    
+    .blood-type {
+        padding: 6px;
+    }
+    
+    .blood-type-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+    }
+    
+    .image-card {
+        height: 150px;
+    }
+}
+
+/* Mobile Portrait */
+@media(max-width:480px){
+    .main-container {
+        padding: 10px;
+    }
+    
+    h2 {
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+    
+    .controls {
+        padding: 10px;
+        margin-bottom: 15px;
+    }
+    
+    .search-box {
+        min-width: 100%;
+    }
+    
+    .search-box::before {
+        left: 10px;
+    }
+    
+    .search-box input {
+        padding: 10px 12px 10px 35px;
+    }
+    
+    .filter-group {
+        min-width: 100%;
+    }
+    
+    .mobile-card {
+        border-radius: 6px;
+    }
+    
+    .mobile-card-header {
+        padding: 10px;
+    }
+    
+    .mobile-card-body {
+        padding: 10px;
+    }
+    
+    .mobile-card-footer {
+        padding: 10px;
+    }
+    
+    .mobile-info-row {
+        padding: 6px 0;
+    }
+    
+    .mobile-info-label {
+        font-size: 13px;
+    }
+    
+    .mobile-info-value {
+        font-size: 13px;
+    }
+    
+    .btn {
+        padding: 10px;
+        font-size: 13px;
+    }
+    
+    .info-card {
+        border-radius: 6px;
+    }
+    
+    .info-card-header {
+        font-size: 13px;
+        padding: 10px;
+    }
+    
+    .info-card-body {
+        padding: 10px;
+    }
+    
+    .stat-item {
+        padding: 10px;
+    }
+    
+    .stat-value {
+        font-size: 18px;
+    }
+    
+    .stat-label {
+        font-size: 11px;
+    }
+    
+    .blood-type {
+        padding: 5px;
+    }
+    
+    .blood-type-icon {
+        width: 26px;
+        height: 26px;
+        font-size: 10px;
+        margin-right: 6px;
+    }
+    
+    .blood-type-name {
+        font-size: 13px;
+    }
+    
+    .blood-type-count {
+        font-size: 11px;
+    }
+    
+    .image-card {
+        height: 120px;
+    }
+    
+    .image-overlay {
+        padding: 10px;
+    }
+    
+    .image-title {
+        font-size: 14px;
+    }
+    
+    .image-description {
+        font-size: 12px;
+    }
+}
+
+/* Extra Small Mobile */
+@media(max-width:360px){
+    .mobile-card-title {
+        font-size: 14px;
+    }
+    
+    .blood-badge {
+        font-size: 12px;
+        padding: 4px 10px;
+    }
+    
+    .avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .bg-shapes, .controls, .side-panel, .actions {
+        display: none !important;
+    }
+    
+    .main-container {
+        padding: 0;
+    }
+    
+    .table-container {
+        box-shadow: none;
+        border: 1px solid #000;
+        display: table !important;
+    }
+    
+    .mobile-cards-container {
+        display: none !important;
+    }
+    
+    th, td {
+        border: 1px solid #000;
+        padding: 8px;
+    }
+    
+    tr {
+        page-break-inside: avoid;
+    }
+}
+</style>
+
+<!-- Floating background -->
+<div class="bg-shapes">
+    <span></span><span></span><span></span><span></span>
+</div>
+
+<div class="main-container">
+    <div class="content-container">
+        <h2>Receiver Blood Requests</h2>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search receiver or blood group">
+            </div>
+
+            <div class="filter-group">
+                <select id="urgencyFilter">
+                    <option value="">All Urgency</option>
+                    <option value="EMERGENCY">Emergency</option>
+                    <option value="NORMAL">Normal</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <select id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Receiver</th>
+                        <th>Blood Group</th>
+                        <th>Units</th>
+                        <th>Urgency</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for req in requests %}
+                    <tr class="{% if req.urgency == 'EMERGENCY' %}emergency-row{% endif %}"
+                        data-name="{{ req.user.full_name }}"
+                        data-blood="{{ req.blood_group }}"
+                        data-urgency="{{ req.urgency }}"
+                        data-status="{{ req.status }}">
+
+                        <td data-label="Receiver">
+                            <div class="receiver-cell">
+                                <div class="avatar">{{ req.user.full_name|slice:":1" }}</div>
+                                {{ req.user.full_name }}
+                            </div>
+                        </td>
+
+                        <td data-label="Blood Group">
+                            <span class="blood-badge">{{ req.blood_group }}</span>
+                        </td>
+
+                        <td data-label="Units">🧪 {{ req.units }}</td>
+
+                        <td data-label="Urgency" class="{% if req.urgency == 'EMERGENCY' %}emergency{% else %}normal{% endif %}">
+                            {% if req.urgency == 'EMERGENCY' %}🚨 Emergency{% else %}Normal{% endif %}
+                        </td>
+
+                        <td data-label="Status">
+                            <span class="status-badge {{ req.status|lower }}">{{ req.status }}</span>
+                        </td>
+
+                        <td data-label="Action" class="actions">
+                            <a href="{% url 'approve_receiver' req.id %}" class="btn btn-approve {% if req.status != 'PENDING' %}disabled{% endif %}">Approve</a>
+                            <a href="{% url 'reject_receiver' req.id %}" class="btn btn-reject {% if req.status != 'PENDING' %}disabled{% endif %}">Reject</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" style="text-align: center; padding: 30px;">No blood requests found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div class="mobile-cards-container">
+            {% for req in requests %}
+            <div class="mobile-card" 
+                 data-name="{{ req.user.full_name }}"
+                 data-blood="{{ req.blood_group }}"
+                 data-urgency="{{ req.urgency }}"
+                 data-status="{{ req.status }}">
+                <div class="mobile-card-header {% if req.urgency == 'EMERGENCY' %}emergency-row{% endif %}">
+                    <div class="mobile-card-title">
+                        <div class="avatar">{{ req.user.full_name|slice:":1" }}</div>
+                        <span>{{ req.user.full_name }}</span>
+                    </div>
+                    <span class="blood-badge">{{ req.blood_group }}</span>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-info-row">
+                        <span class="mobile-info-label">Units:</span>
+                        <span class="mobile-info-value">🧪 {{ req.units }}</span>
+                    </div>
+                    <div class="mobile-info-row">
+                        <span class="mobile-info-label">Urgency:</span>
+                        <span class="mobile-info-value {% if req.urgency == 'EMERGENCY' %}emergency{% endif %}">
+                            {% if req.urgency == 'EMERGENCY' %}🚨 Emergency{% else %}Normal{% endif %}
+                        </span>
+                    </div>
+                    <div class="mobile-info-row">
+                        <span class="mobile-info-label">Status:</span>
+                        <span class="mobile-info-value">
+                            <span class="status-badge {{ req.status|lower }}">{{ req.status }}</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="mobile-card-footer">
+                    <a href="{% url 'approve_receiver' req.id %}" 
+                       class="btn btn-approve {% if req.status != 'PENDING' %}disabled{% endif %}">
+                        Approve
+                    </a>
+                    <a href="{% url 'reject_receiver' req.id %}" 
+                       class="btn btn-reject {% if req.status != 'PENDING' %}disabled{% endif %}">
+                        Reject
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="mobile-card">
+                <div class="mobile-card-body" style="text-align: center; padding: 30px 15px;">
+                    <div style="font-size: 48px; margin-bottom: 15px; opacity: 0.5;">📭</div>
+                    <h4 style="color: #dc3545; margin-bottom: 10px;">No Requests Found</h4>
+                    <p style="color: #6c757d;">There are no blood requests to display at this time.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="side-panel">
+        <!-- Blood Bank Statistics -->
+        <div class="info-card">
+            <div class="info-card-header">Blood Bank Statistics</div>
+            <div class="info-card-body">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">247</div>
+                        <div class="stat-label">Total Donors</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">523</div>
+                        <div class="stat-label">Total Units</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">18</div>
+                        <div class="stat-label">Emergency</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">42</div>
+                        <div class="stat-label">This Month</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blood Types Availability -->
+        <div class="info-card">
+            <div class="info-card-header">Blood Types Availability</div>
+            <div class="info-card-body">
+                <div class="blood-types">
+                    <div class="blood-type">
+                        <div class="blood-type-icon">A+</div>
+                        <div class="blood-type-info">
+                            <div class="blood-type-name">A+</div>
+                            <div class="blood-type-count">42 units</div>
+                        </div>
+                    </div>
+                    <div class="blood-type">
+                        <div class="blood-type-icon">A-</div>
+                        <div class="blood-type-info">
+                            <div class="blood-type-name">A-</div>
+                            <div class="blood-type-count">18 units</div>
+                        </div>
+                    </div>
+                    <div class="blood-type">
+                        <div class="blood-type-icon">B+</div>
+                        <div class="blood-type-info">
+                            <div class="blood-type-name">B+</div>
+                            <div class="blood-type-count">37 units</div>
+                        </div>
+                    </div>
+                    <div class="blood-type">
+                        <div class="blood-type-icon">B-</div>
+                        <div class="blood-type-info">
+                            <div class="blood-type-name">B-</div>
+                            <div class="blood-type-count">12 units</div>
+                        </div>
+                    </div>
+                    <div class="blood-type">
+                        <div class="blood-type-icon">O+</div>
+                        <div class="blood-type-info">
+                            <div class="blood-type-name">O+</div>
+                            <div class="blood-type-count">68 units</div>
+                        </div>
+                    </div>
+                    <div class="blood-type">
+                        <div class="blood-type-icon">O-</div>
+                        <div class="blood-type-info">
+                            <div class="blood-type-name">O-</div>
+                            <div class="blood-type-count">8 units</div>
+                        </div>
+                    </div>
+                    <div class="blood-type">
+                        <div class="blood-type-icon">AB+</div>
+                        <div class="blood-type-info">
+                            <div class="blood-type-name">AB+</div>
+                            <div class="blood-type-count">24 units</div>
+                        </div>
+                    </div>
+                    <div class="blood-type">
+                        <div class="blood-type-icon">AB-</div>
+                        <div class="blood-type-info">
+                            <div class="blood-type-name">AB-</div>
+                            <div class="blood-type-count">6 units</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blood Donation Image -->
+        <div class="image-card">
+            <img src="https://picsum.photos/seed/blooddonation/400/200.jpg" alt="Blood Donation">
+            <div class="image-overlay">
+                <div class="image-title">Save Lives</div>
+                <div class="image-description">One donation can save up to three lives</div>
+            </div>
+        </div>
+
+        <!-- Upcoming Blood Camp -->
+        <div class="info-card">
+            <div class="info-card-header">Upcoming Blood Camp</div>
+            <div class="info-card-body">
+                <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                    <div style="width: 50px; height: 50px; background: #fff5f5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; border: 1px solid #f5c6cb;">
+                        <span style="font-size: 24px;">📅</span>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; color: #dc3545;">Community Blood Drive</div>
+                        <div style="font-size: 14px; color: #6c757d;">June 15, 2023</div>
+                    </div>
+                </div>
+                <div style="font-size: 14px; color: #6c757d;">
+                    City Hospital, Main Hall<br>
+                    9:00 AM - 5:00 PM
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterRequests(){
+    const s = searchInput.value.toLowerCase();
+    const u = urgencyFilter.value;
+    const st = statusFilter.value;
+
+    // Filter desktop table rows
+    document.querySelectorAll("tbody tr").forEach(row=>{
+        if (row.querySelector('td[colspan]')) return; // Skip empty row
+        const show =
+            (row.dataset.name.toLowerCase().includes(s) ||
+             row.dataset.blood.toLowerCase().includes(s)) &&
+            (!u || row.dataset.urgency === u) &&
+            (!st || row.dataset.status === st);
+
+        row.style.display = show ? "" : "none";
+    });
+
+    // Filter mobile cards
+    document.querySelectorAll(".mobile-card").forEach(card=>{
+        const show =
+            (card.dataset.name.toLowerCase().includes(s) ||
+             card.dataset.blood.toLowerCase().includes(s)) &&
+            (!u || card.dataset.urgency === u) &&
+            (!st || card.dataset.status === st);
+
+        card.style.display = show ? "block" : "none";
+    });
+}
+
+searchInput.onkeyup = filterRequests;
+urgencyFilter.onchange = filterRequests;
+statusFilter.onchange = filterRequests;
+
+// Add touch feedback for mobile
+document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('touchstart', function() {
+        this.style.transform = 'scale(0.95)';
+    });
+    btn.addEventListener('touchend', function() {
+        this.style.transform = 'scale(1)';
+    });
+});
+
+// Prevent iOS zoom on input focus
+document.querySelectorAll('input, select').forEach(element => {
+    element.addEventListener('touchstart', function() {
+        this.style.fontSize = '16px';
+    });
+});
+</script>
+
+{% endblock %}

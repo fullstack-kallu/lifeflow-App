@@ -1,0 +1,165 @@
+{% extends "header.html" %}
+{% load static %}
+{% block title %}My Profile | LifeFlow{% endblock %}
+
+{% block content %}
+
+<style>
+/* ===== PAGE WRAPPER ===== */
+.profile-book-wrapper{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:80vh;
+  font-family:"Georgia", serif;
+
+  background: url("{% static 'assets/img/image.png' %}") center/cover no-repeat;
+}
+
+
+/* BOOK */
+.book{
+  width:340px;
+  height:460px;
+  position:relative;
+  perspective:2000px;
+}
+
+/* PAGES */
+.page{
+  width:100%;
+  height:100%;
+  position:absolute;
+  background:#fffaf0;
+  border-radius:10px;
+  transform-origin:left;
+  transition:transform 1s ease;
+  box-shadow:0 20px 40px rgba(0,0,0,.3);
+  padding:25px;
+}
+
+/* LEATHER COVER */
+.page.cover{
+  background:linear-gradient(135deg,#efeeed,#e64040);
+  color:#fff;
+  z-index:4;
+}
+
+/* STACK ORDER */
+.page.one{ z-index:3; }
+.page.two{ z-index:2; }
+.page.three{ z-index:1; }
+
+/* FLIPPED STATE */
+.page.flipped{
+  transform:rotateY(-180deg);
+}
+
+/* PROFILE PHOTO */
+.avatar{
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  background:#fff;
+  color:#8b0000;
+  font-size:42px;
+  font-weight:bold;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin:20px auto;
+}
+
+/* BUTTON */
+.book button{
+  background:#8b0000;
+  color:white;
+  border:none;
+  padding:8px 14px;
+  border-radius:5px;
+  cursor:pointer;
+  margin-top:15px;
+}
+
+/* MOBILE */
+@media(max-width:480px){
+  .book{ width:90%; height:420px; }
+}
+</style>
+
+<div class="profile-book-wrapper">
+
+  <div class="book">
+
+    <!-- 📕 COVER -->
+    <div class="page cover">
+      <div class="avatar">
+        {{ user.full_name|slice:":1"|upper }}
+      </div>
+
+      <h2>{{ user.full_name }}</h2>
+      <p>{{ user.blood_group }} Blood Donor</p>
+
+      <button onclick="flip()">Open Book 📖</button>
+    </div>
+
+    <!-- 📄 PAGE 1 -->
+    <div class="page one">
+      <h3>👤 Personal Info</h3>
+      <p><strong>Email:</strong> {{ user.email }}</p>
+      <p><strong>Phone:</strong> {{ user.phone }}</p>
+      <p><strong>District:</strong> {{ user.district }}</p>
+
+      <button onclick="flip()">Next ➡</button>
+      <button onclick="back()">⬅ Back</button>
+    </div>
+
+    <!-- 🩸 PAGE 2 -->
+    <div class="page two">
+      <h3>🩸 Donation Info</h3>
+      <p><strong>Blood Group:</strong> {{ user.blood_group }}</p>
+      <p>
+        <strong>Last Donation:</strong>
+        {{ user.last_donation_date|default:"Not donated yet" }}
+      </p>
+
+      <button onclick="flip()">Next ➡</button>
+      <button onclick="back()">⬅ Back</button>
+    </div>
+
+    <!-- 🔔 PAGE 3 -->
+    <div class="page three">
+      <h3>🔔 Notifications</h3>
+      <p>No new alerts</p>
+
+      <button onclick="back()">⬅ Back</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  let current = 0;
+  const pages = document.querySelectorAll(".page");
+
+  window.flip = function(){
+    if(current < pages.length){
+      pages[current].classList.add("flipped");
+      current++;
+    }
+  }
+
+  window.back = function(){
+    if(current > 0){
+      current--;
+      pages[current].classList.remove("flipped");
+    }
+  }
+
+});
+</script>
+
+{% endblock %}
