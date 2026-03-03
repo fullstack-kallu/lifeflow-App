@@ -5,6 +5,8 @@
         <domain includeSubdomains="true">pythonanywhere.com</domain>
         <domain includeSubdomains="true">10.0.2.2</domain>
         <domain includeSubdomains="true">localhost</domain>
+        <!-- Physical device IP address -->
+        <domain includeSubdomains="true">192.168.29.1</domain>
     </domain-config>
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>

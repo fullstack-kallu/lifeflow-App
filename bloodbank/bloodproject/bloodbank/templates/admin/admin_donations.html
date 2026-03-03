@@ -1,148 +1,994 @@
 {% extends "admin/admin_header.html" %}
 
 {% block content %}
-<div class="page-container">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="mb-1">🩸 Donations Management</h2>
-            <p class="text-muted mb-0">Monitor and manage all blood donation requests</p>
+
+<style>
+    /* Modern Design Tokens */
+    :root {
+        --primary: #d10000;
+        --primary-dark: #8b0000;
+        --success: #1cc88a;
+        --warning: #f6c23e;
+        --danger: #e74a3b;
+        --info: #36b9cc;
+        --dark: #2c3e50;
+        --light: #f8f9fc;
+        --white: #ffffff;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Page Animations */
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    /* Page Container */
+    .admin-page-container {
+        padding: 30px;
+        background: #f4f7fa;
+        min-height: calc(100vh - 70px);
+        animation: fadeIn 0.8s ease;
+    }
+
+    /* Section Header */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .section-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--dark);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i {
+        color: var(--primary);
+        background: rgba(209, 0, 0, 0.1);
+        padding: 10px;
+        border-radius: 12px;
+    }
+
+    /* Filter Section */
+    .filter-card {
+        background: var(--white);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 25px;
+        margin-bottom: 30px;
+        animation: slideUp 0.6s ease backwards;
+    }
+
+    .filter-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    .filter-header h5 {
+        margin: 0;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filter-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #718096;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .filter-select {
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid #edf2f7;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--dark);
+        background: var(--white);
+        transition: var(--transition);
+        cursor: pointer;
+    }
+
+    .filter-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(209, 0, 0, 0.1);
+        outline: none;
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-filter {
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-filter-primary {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+    }
+
+    .btn-filter-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(209, 0, 0, 0.3);
+    }
+
+    .btn-filter-secondary {
+        background: #edf2f7;
+        color: #718096;
+    }
+
+    .btn-filter-secondary:hover {
+        background: #e2e8f0;
+        color: var(--dark);
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .premium-stat-card {
+        background: var(--white);
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: var(--transition);
+        animation: slideUp 0.6s ease backwards;
+    }
+
+    .premium-stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-icon-wrapper {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .stat-icon-total {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+    }
+
+    .stat-icon-pending {
+        background: rgba(246, 194, 62, 0.1);
+        color: var(--warning);
+    }
+
+    .stat-icon-approved {
+        background: rgba(28, 200, 138, 0.1);
+        color: var(--success);
+    }
+
+    .stat-icon-completed {
+        background: rgba(54, 185, 204, 0.1);
+        color: var(--info);
+    }
+
+    .stat-icon-rejected {
+        background: rgba(231, 76, 60, 0.1);
+        color: var(--danger);
+    }
+
+    .stat-content h3 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--dark);
+    }
+
+    .stat-content p {
+        margin: 0;
+        font-size: 14px;
+        color: #718096;
+        font-weight: 600;
+    }
+
+    /* Table Card */
+    .premium-card {
+        background: var(--white);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        animation: slideUp 0.8s ease backwards;
+        animation-delay: 0.3s;
+    }
+
+    .card-inner-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid #edf2f7;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .card-inner-header h5 {
+        margin: 0;
+        font-weight: 700;
+        color: var(--dark);
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .table-count {
+        background: rgba(209, 0, 0, 0.1);
+        color: var(--primary);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .premium-table-container {
+        padding: 15px;
+        overflow-x: auto;
+    }
+
+    .premium-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 12px;
+        min-width: 1000px;
+    }
+
+    .premium-table th {
+        background: transparent;
+        border: none;
+        color: #a0aec0;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 1px;
+        padding: 0 20px 10px 20px;
+        text-align: left;
+    }
+
+    .premium-table td {
+        padding: 15px 20px;
+        background: var(--white);
+        border: 1px solid #edf2f7;
+        border-style: solid none;
+        vertical-align: middle;
+    }
+
+    .premium-table td:first-child {
+        border-left: 1px solid #edf2f7;
+        border-top-left-radius: 12px;
+        border-bottom-left-radius: 12px;
+    }
+
+    .premium-table td:last-child {
+        border-right: 1px solid #edf2f7;
+        border-top-right-radius: 12px;
+        border-bottom-right-radius: 12px;
+    }
+
+    .premium-table tbody tr {
+        transition: var(--transition);
+    }
+
+    .premium-table tbody tr:hover {
+        transform: scale(1.01);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Donor Info Cell */
+    .donor-info-cell {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .donor-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 16px;
+        box-shadow: 0 4px 10px rgba(209, 0, 0, 0.2);
+        flex-shrink: 0;
+    }
+
+    .donor-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .donor-name {
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .donor-id {
+        font-size: 12px;
+        color: #a0aec0;
+        font-weight: 600;
+    }
+
+    .donor-contact {
+        font-size: 12px;
+        color: #718096;
+        margin-top: 2px;
+    }
+
+    /* Blood Badge */
+    .blood-badge {
+        background: rgba(209, 0, 0, 0.1);
+        color: var(--primary);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-weight: 800;
+        font-size: 13px;
+    }
+
+    /* Status Pills */
+    .status-pill {
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-pending {
+        background: rgba(246, 194, 62, 0.15);
+        color: #d39e00;
+    }
+
+    .status-approved {
+        background: rgba(28, 200, 138, 0.15);
+        color: var(--success);
+    }
+
+    .status-completed {
+        background: rgba(54, 185, 204, 0.15);
+        color: var(--info);
+    }
+
+    .status-rejected {
+        background: rgba(231, 76, 60, 0.15);
+        color: var(--danger);
+    }
+
+    /* Hospital Info */
+    .hospital-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hospital-name {
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .hospital-location {
+        font-size: 12px;
+        color: #a0aec0;
+    }
+
+    /* Date Info */
+    .date-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .date-main {
+        font-weight: 600;
+        color: var(--dark);
+        font-size: 13px;
+    }
+
+    .date-sub {
+        font-size: 11px;
+        color: #a0aec0;
+    }
+
+    /* Units Badge */
+    .units-badge {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-action {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-view {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+    }
+
+    .btn-view:hover {
+        background: #3498db;
+        color: white;
+        transform: rotate(5deg);
+    }
+
+    .btn-approve {
+        background: rgba(28, 200, 138, 0.1);
+        color: var(--success);
+    }
+
+    .btn-approve:hover {
+        background: var(--success);
+        color: white;
+    }
+
+    .btn-reject {
+        background: rgba(231, 76, 60, 0.1);
+        color: var(--danger);
+    }
+
+    .btn-reject:hover {
+        background: var(--danger);
+        color: white;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-state i {
+        font-size: 60px;
+        color: #cbd5e0;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h5 {
+        color: var(--dark);
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: #718096;
+    }
+
+    /* Details Modal */
+    .details-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .details-modal.active {
+        display: flex;
+    }
+
+    .details-content {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        animation: slideUp 0.3s ease;
+    }
+
+    .details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    .details-header h4 {
+        margin: 0;
+        color: var(--dark);
+        font-weight: 700;
+    }
+
+    .details-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #718096;
+    }
+
+    .details-close:hover {
+        color: var(--danger);
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #718096;
+    }
+
+    .detail-value {
+        color: var(--dark);
+        font-weight: 500;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .admin-page-container {
+            padding: 15px;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .filter-form {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .premium-stat-card {
+            padding: 20px;
+        }
+
+        .card-inner-header {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="admin-page-container">
+
+    <!-- Section Header -->
+    <div class="section-header">
+        <h2 class="section-title">
+            <i class="fas fa-hand-holding-medical"></i>
+            Donations Management
+        </h2>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="premium-stat-card" style="animation-delay: 0s;">
+            <div class="stat-icon-wrapper stat-icon-total">
+                <i class="fas fa-tint"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ donations|length|default:0 }}</h3>
+                <p>Total Donations</p>
+            </div>
         </div>
-        <div class="text-end">
-            <small class="text-muted">Total: {{ donations|length }} donations</small>
+
+        <div class="premium-stat-card" style="animation-delay: 0.1s;">
+            <div class="stat-icon-wrapper stat-icon-pending">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ pending_count|default:0 }}</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+
+        <div class="premium-stat-card" style="animation-delay: 0.2s;">
+            <div class="stat-icon-wrapper stat-icon-approved">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ approved_count|default:0 }}</h3>
+                <p>Approved</p>
+            </div>
+        </div>
+
+        <div class="premium-stat-card" style="animation-delay: 0.3s;">
+            <div class="stat-icon-wrapper stat-icon-completed">
+                <i class="fas fa-check-double"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ completed_count|default:0 }}</h3>
+                <p>Completed</p>
+            </div>
         </div>
     </div>
 
-    <!-- Filters -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h5 class="mb-0">🔍 Filter Donations</h5>
+    <!-- Filter Section -->
+    <div class="filter-card">
+        <div class="filter-header">
+            <i class="fas fa-filter" style="color: var(--primary);"></i>
+            <h5>Filter Donations</h5>
         </div>
-        <div class="card-body">
-            <form method="GET" class="row g-3">
-                <div class="col-md-3">
-                    <label class="form-label">Status</label>
-                    <select name="status" class="form-select">
-                        <option value="">All Status</option>
-                        {% for status in status_choices %}
-                        <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Blood Group</label>
-                    <select name="blood_group" class="form-select">
-                        <option value="">All Groups</option>
-                        {% for group in blood_groups %}
-                        <option value="{{ group }}" {% if selected_blood_group == group %}selected{% endif %}>{{ group }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Hospital</label>
-                    <select name="hospital" class="form-select">
-                        <option value="">All Hospitals</option>
-                        {% for hospital in hospitals %}
-                        <option value="{{ hospital.id }}" {% if selected_hospital == hospital.id|stringformat:"s" %}selected{% endif %}>{{ hospital.hospital_name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary me-2">Filter</button>
-                    <a href="{% url 'admin_donations' %}" class="btn btn-outline-secondary">Clear</a>
-                </div>
-            </form>
-        </div>
+        <form method="GET" class="filter-form">
+            <div class="filter-group">
+                <label class="filter-label">Status</label>
+                <select name="status" class="filter-select">
+                    <option value="">All Status</option>
+                    {% for status in status_choices %}
+                    <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>
+                        {{ status }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Blood Group</label>
+                <select name="blood_group" class="filter-select">
+                    <option value="">All Blood Groups</option>
+                    {% for bg in blood_groups %}
+                    <option value="{{ bg }}" {% if selected_blood_group == bg %}selected{% endif %}>
+                        {{ bg }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Hospital</label>
+                <select name="hospital" class="filter-select">
+                    <option value="">All Hospitals</option>
+                    {% for hospital in hospitals %}
+                    <option value="{{ hospital.id }}" {% if selected_hospital == hospital.id|stringformat:"s" %}selected{% endif %}>
+                        {{ hospital.hospital_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn-filter btn-filter-primary">
+                    <i class="fas fa-search"></i>
+                    Filter
+                </button>
+                <a href="{% url 'admin_donations' %}" class="btn-filter btn-filter-secondary">
+                    <i class="fas fa-times"></i>
+                    Clear
+                </a>
+            </div>
+        </form>
     </div>
 
     <!-- Donations Table -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">📋 Donation Requests</h5>
+    <div class="premium-card">
+        <div class="card-inner-header">
+            <h5>
+                <i class="fas fa-list"></i>
+                Donations List
+            </h5>
+            <span class="table-count">{{ donations|length }} Records</span>
         </div>
-        <div class="card-body">
+
+        <div class="premium-table-container">
             {% if donations %}
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>ID</th>
-                            <th>Donor</th>
-                            <th>Blood Group</th>
-                            <th>Hospital</th>
-                            <th>Status</th>
-                            <th>Date</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for donation in donations %}
-                        <tr>
-                            <td>{{ donation.id }}</td>
-                            <td>
-                                <strong>{{ donation.user_name }}</strong><br>
-                                <small class="text-muted">{{ donation.email }}</small>
-                            </td>
-                            <td>
-                                <span class="badge bg-danger">{{ donation.blood_group }}</span>
-                            </td>
-                            <td>{{ donation.hospital.hospital_name }}</td>
-                            <td>
-                                {% if donation.status == 'PENDING' %}
-                                    <span class="badge bg-warning">Pending</span>
-                                {% elif donation.status == 'APPROVED' %}
-                                    <span class="badge bg-success">Approved</span>
-                                {% elif donation.status == 'COMPLETED' %}
-                                    <span class="badge bg-info">Completed</span>
-                                {% else %}
-                                    <span class="badge bg-danger">Rejected</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ donation.created_at|date:"M d, Y H:i" }}</td>
-                            <td>
-                                <div class="btn-group btn-group-sm">
-                                    <button class="btn btn-outline-primary btn-sm" onclick="viewDetails({{ donation.id }})">
-                                        <i class="fas fa-eye"></i> View
-                                    </button>
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>Donor</th>
+                        <th>Blood Group</th>
+                        <th>Hospital</th>
+                        <th>Status</th>
+                        <th>Scheduled Date</th>
+                        <th>Time Slot</th>
+                        <th>Units</th>
+                        <th>Requested</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for donation in donations %}
+                    <tr>
+                        <!-- Donor Info -->
+                        <td>
+                            <div class="donor-info-cell">
+                                <div class="donor-avatar">
+                                    {{ donation.user_name|slice:":1"|upper }}
                                 </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                                <div class="donor-details">
+                                    <span class="donor-name">{{ donation.user_name }}</span>
+                                    <span class="donor-id">ID: #LF{{ donation.id|add:1000 }}</span>
+                                    <span class="donor-contact">
+                                        <i class="fas fa-phone" style="width: 12px; font-size: 10px;"></i> {{ donation.phone|default:"N/A" }}
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Blood Group -->
+                        <td>
+                            <span class="blood-badge">{{ donation.blood_group }}</span>
+                        </td>
+
+                        <!-- Hospital -->
+                        <td>
+                            <div class="hospital-info">
+                                <span class="hospital-name">{{ donation.hospital.hospital_name }}</span>
+                                <span class="hospital-location">
+                                    <i class="fas fa-map-marker-alt" style="font-size: 10px;"></i> {{ donation.hospital.district }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Status -->
+                        <td>
+                            {% if donation.status == 'PENDING' %}
+                            <span class="status-pill status-pending">
+                                <i class="fas fa-clock"></i> Pending
+                            </span>
+                            {% elif donation.status == 'APPROVED' %}
+                            <span class="status-pill status-approved">
+                                <i class="fas fa-check"></i> Approved
+                            </span>
+                            {% elif donation.status == 'COMPLETED' %}
+                            <span class="status-pill status-completed">
+                                <i class="fas fa-check-double"></i> Completed
+                            </span>
+                            {% elif donation.status == 'REJECTED' %}
+                            <span class="status-pill status-rejected">
+                                <i class="fas fa-times"></i> Rejected
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Scheduled Date -->
+                        <td>
+                            <div class="date-info">
+                                {% if donation.donation_date %}
+                                <span class="date-main">{{ donation.donation_date|date:"M d, Y" }}</span>
+                                {% else %}
+                                <span class="date-main" style="color: #a0aec0;">Not Scheduled</span>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- Time Slot -->
+                        <td>
+                            {% if donation.time_slot %}
+                            <span style="font-weight: 600; color: var(--dark); font-size: 13px;">
+                                {{ donation.time_slot }}
+                            </span>
+                            {% else %}
+                            <span style="color: #a0aec0;">-</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Units Collected -->
+                        <td>
+                            {% if donation.units_collected %}
+                            <span class="units-badge">
+                                <i class="fas fa-tint" style="font-size: 10px;"></i> {{ donation.units_collected }} units
+                            </span>
+                            {% else %}
+                            <span style="color: #a0aec0;">-</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Request Date -->
+                        <td>
+                            <div class="date-info">
+                                <span class="date-main">{{ donation.created_at|date:"M d" }}</span>
+                                <span class="date-sub">{{ donation.created_at|date:"Y, H:i" }}</span>
+                            </div>
+                        </td>
+
+                        <!-- Actions -->
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View Details" 
+                                    data-donor="{{ donation.user_name|escapejs }}" 
+                                    data-email="{{ donation.email|escapejs }}" 
+                                    data-phone="{{ donation.phone|escapejs }}"
+                                    data-age="{{ donation.age|escapejs }}"
+                                    data-gender="{{ donation.gender|escapejs }}"
+                                    data-weight="{{ donation.weight|escapejs }}"
+                                    data-district="{{ donation.district|escapejs }}"
+                                    data-medical="{{ donation.medical_condition|default:'None'|escapejs }}"
+                                    data-info="{{ donation.medical_info|default:'None'|escapejs }}"
+                                    onclick="showDonationDetails(this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
             {% else %}
-            <div class="text-center py-5">
-                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">No donations found</h5>
-                <p class="text-muted">Try adjusting your filters</p>
+            <div class="empty-state">
+                <i class="fas fa-tint-slash"></i>
+                <h5>No Donations Found</h5>
+                <p>No donation records match your current filters.</p>
+                <a href="{% url 'admin_donations' %}" class="btn-filter btn-filter-primary" style="margin-top: 15px;">
+                    <i class="fas fa-redo"></i> View All Donations
+                </a>
             </div>
             {% endif %}
         </div>
     </div>
+
 </div>
 
-<!-- Donation Details Modal -->
-<div class="modal fade" id="donationModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Donation Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<!-- Details Modal -->
+<div class="details-modal" id="detailsModal">
+    <div class="details-content">
+        <div class="details-header">
+            <h4><i class="fas fa-user"></i> Donor Details</h4>
+            <button class="details-close" onclick="closeDetailsModal()">&times;</button>
+        </div>
+        <div id="modalBody">
+            <div class="detail-row">
+                <span class="detail-label">Donor Name:</span>
+                <span class="detail-value" id="mdonor"></span>
             </div>
-            <div class="modal-body" id="donationDetails">
-                <!-- Details will be loaded here -->
+            <div class="detail-row">
+                <span class="detail-label">Email:</span>
+                <span class="detail-value" id="memail"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Phone:</span>
+                <span class="detail-value" id="mphone"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Age:</span>
+                <span class="detail-value" id="mage"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Gender:</span>
+                <span class="detail-value" id="mgender"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Weight:</span>
+                <span class="detail-value" id="mweight"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">District:</span>
+                <span class="detail-value" id="mdistrict"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Medical Condition:</span>
+                <span class="detail-value" id="mmedical"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Medical Info:</span>
+                <span class="detail-value" id="minfo"></span>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-function viewDetails(button) {
-    const donationId = button.getAttribute('data-donation-id');
-    // This would typically make an AJAX call to get donation details
-    // For now, just show the modal
-    $('#donationModal').modal('show');
-}
+    function showDonationDetails(btn) {
+        document.getElementById('mdonor').textContent = btn.dataset.donor || 'N/A';
+        document.getElementById('memail').textContent = btn.dataset.email || 'N/A';
+        document.getElementById('mphone').textContent = btn.dataset.phone || 'N/A';
+        document.getElementById('mage').textContent = btn.dataset.age || 'N/A';
+        document.getElementById('mgender').textContent = btn.dataset.gender || 'N/A';
+        document.getElementById('mweight').textContent = (btn.dataset.weight || 'N/A') + ' kg';
+        document.getElementById('mdistrict').textContent = btn.dataset.district || 'N/A';
+        document.getElementById('mmedical').textContent = btn.dataset.medical || 'None';
+        document.getElementById('minfo').textContent = btn.dataset.info || 'None';
+        
+        document.getElementById('detailsModal').classList.add('active');
+    }
+
+    function closeDetailsModal() {
+        document.getElementById('detailsModal').classList.remove('active');
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('detailsModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeDetailsModal();
+        }
+    });
+
+    // Add staggered animation to table rows
+    document.addEventListener('DOMContentLoaded', function() {
+        const rows = document.querySelectorAll('.premium-table tbody tr');
+        rows.forEach(function(row, index) {
+            row.style.animation = 'slideUp 0.5s ease backwards';
+            row.style.animationDelay = (index * 0.05) + 's';
+        });
+    });
 </script>
+
 {% endblock %}
+

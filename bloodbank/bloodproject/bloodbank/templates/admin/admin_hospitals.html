@@ -2,246 +2,447 @@
 {% block content %}
 
 <style>
+    /* Modern Design Tokens */
+    :root {
+        --primary: #d10000;
+        --primary-dark: #8b0000;
+        --success: #1cc88a;
+        --warning: #f6c23e;
+        --danger: #e74a3b;
+        --info: #36b9cc;
+        --dark: #2c3e50;
+        --light: #f8f9fc;
+        --white: #ffffff;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
-/* Background */
-.page-container {
-    padding: 30px;
-    background: linear-gradient(135deg, #eef2f7, #d9e4f5);
-    min-height: 100vh;
-    animation: fadeIn 0.5s ease-in-out;
-}
+    /* Page Animations */
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
 
-@keyframes fadeIn {
-    from {opacity:0; transform:translateY(10px);}
-    to {opacity:1; transform:translateY(0);}
-}
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 
-/* Title */
-.page-title{
-    font-weight:700;
-    color:#2c3e50;
-    margin-bottom:20px;
-}
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
 
-/* Card */
-.card{
-    border-radius:20px;
-    border:none;
-    box-shadow:0 10px 25px rgba(0,0,0,0.06);
-}
+        to {
+            opacity: 1;
+        }
+    }
 
-.card-header{
-    background:linear-gradient(90deg,#e74a3b,#c0392b);
-    color:white;
-    border-radius:20px 20px 0 0;
-}
+    /* Page Container */
+    .admin-page-container {
+        padding: 30px;
+        background: #f4f7fa;
+        min-height: calc(100vh - 70px);
+        animation: fadeIn 0.8s ease;
+    }
 
-/* Table */
-.table{
-    border-radius:15px;
-    overflow:hidden;
-}
+    /* Section Header */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
 
-.table thead{
-    background:#2c3e50;
-    color:white;
-}
+    .section-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--dark);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
 
-.table tbody tr{
-    transition:0.25s ease;
-}
+    .section-title i {
+        color: var(--primary);
+        background: rgba(209, 0, 0, 0.1);
+        padding: 10px;
+        border-radius: 12px;
+    }
 
-.table tbody tr:hover{
-    background:#f4f8ff;
-    transform:scale(1.01);
-}
+    /* Custom Card Styling */
+    .premium-card {
+        background: var(--white);
+        border-radius: 20px;
+        border: none;
+        box-shadow: var(--shadow);
+        margin-bottom: 35px;
+        overflow: hidden;
+        animation: slideUp 0.6s ease backwards;
+    }
 
-/* Status badges */
-.badge-approved{
-    background:#1cc88a;
-    color:white;
-    padding:6px 12px;
-    border-radius:20px;
-    font-size:12px;
-}
+    .premium-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
 
-.badge-pending{
-    background:#f6c23e;
-    color:white;
-    padding:6px 12px;
-    border-radius:20px;
-    font-size:12px;
-}
+    .premium-card:nth-child(3) {
+        animation-delay: 0.4s;
+    }
 
-/* Buttons */
-.btn-action{
-    padding:5px 14px;
-    border-radius:50px;
-    font-size:13px;
-    text-decoration:none;
-    transition:0.3s;
-}
+    .card-top-accent {
+        height: 6px;
+        width: 100%;
+    }
 
-.btn-approve{
-    border:1px solid #1cc88a;
-    color:#1cc88a;
-}
+    .accent-pending {
+        background: linear-gradient(90deg, var(--warning), #ffed4a);
+    }
 
-.btn-approve:hover{
-    background:#1cc88a;
-    color:white;
-}
+    .accent-approved {
+        background: linear-gradient(90deg, var(--success), #2ed573);
+    }
 
-.btn-reject{
-    border:1px solid #e74a3b;
-    color:#e74a3b;
-}
+    .accent-all {
+        background: linear-gradient(90deg, var(--primary), #ff4d4d);
+    }
 
-.btn-reject:hover{
-    background:#e74a3b;
-    color:white;
-}
+    .card-inner-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid #edf2f7;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
 
-/* Empty */
-.empty-box{
-    padding:40px;
-    text-align:center;
-    color:#6c757d;
-    font-size:18px;
-}
+    .card-inner-header h5 {
+        margin: 0;
+        font-weight: 700;
+        color: var(--dark);
+        font-size: 18px;
+    }
 
+    /* Table Design */
+    .premium-table-container {
+        padding: 15px;
+    }
+
+    .premium-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 12px;
+    }
+
+    .premium-table th {
+        background: transparent;
+        border: none;
+        color: #a0aec0;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 1px;
+        padding: 0 20px 10px 20px;
+    }
+
+    .premium-table tr {
+        transition: var(--transition);
+    }
+
+    .premium-table tbody tr:hover {
+        transform: scale(1.005);
+    }
+
+    .premium-table td {
+        padding: 18px 20px;
+        background: var(--white);
+        border: 1px solid #edf2f7;
+        border-style: solid none;
+    }
+
+    .premium-table td:first-child {
+        border-left: 1px solid #edf2f7;
+        border-top-left-radius: 12px;
+        border-bottom-left-radius: 12px;
+    }
+
+    .premium-table td:last-child {
+        border-right: 1px solid #edf2f7;
+        border-top-right-radius: 12px;
+        border-bottom-right-radius: 12px;
+    }
+
+    /* Cell Content Styling */
+    .hospital-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .hospital-icon {
+        width: 42px;
+        height: 42px;
+        background: #f7fafc;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 18px;
+    }
+
+    .name-main {
+        font-weight: 700;
+        color: var(--dark);
+        display: block;
+    }
+
+    .name-sub {
+        font-size: 13px;
+        color: #718096;
+    }
+
+    .district-pill {
+        background: #ebf4ff;
+        color: #4299e1;
+        padding: 4px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .contact-info span {
+        font-size: 13px;
+        color: #4a5568;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Badges */
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-pending {
+        background: rgba(246, 194, 62, 0.1);
+        color: var(--warning);
+    }
+
+    .status-approved {
+        background: rgba(28, 200, 138, 0.1);
+        color: var(--success);
+    }
+
+    /* Buttons */
+    .btn-premium {
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 13px;
+        transition: var(--transition);
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-approve-modern {
+        background: var(--success);
+        color: white;
+        box-shadow: 0 4px 10px rgba(28, 200, 138, 0.2);
+    }
+
+    .btn-approve-modern:hover {
+        background: #19b37a;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(28, 200, 138, 0.3);
+    }
+
+    .btn-reject-modern {
+        background: #fff;
+        color: var(--danger);
+        border: 1.5px solid var(--danger);
+    }
+
+    .btn-reject-modern:hover {
+        background: var(--danger);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(231, 74, 59, 0.2);
+    }
+
+    /* Empty State */
+    .premium-empty-state {
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        font-size: 50px;
+        color: #e2e8f0;
+        margin-bottom: 20px;
+    }
+
+    .empty-text {
+        color: #a0aec0;
+        font-weight: 600;
+        font-size: 16px;
+    }
 </style>
 
+<div class="admin-page-container">
 
-<div class="page-container">
-    <div class="card shadow">
-        <div class="card-header bg-danger text-white">
-            <h5 class="mb-0">Pending Hospital Registrations</h5>
+    <!-- DASHBOARD TITLE -->
+    <div class="section-header">
+        <h2 class="section-title">
+            <i class="fas fa-hospital"></i>
+            Hospital Management
+        </h2>
+    </div>
+
+    <!-- PENDING HOSPITALS -->
+    <div class="premium-card">
+        <div class="card-top-accent accent-pending"></div>
+        <div class="card-inner-header">
+            <h5>⚡ Pending Approvals</h5>
+            <span class="status-badge status-pending" style="font-size: 14px;">
+                {{ pending_hospitals|length }} Requests
+            </span>
         </div>
-
-        <div class="card-body">
+        <div class="premium-table-container">
             {% if pending_hospitals %}
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Hospital Name</th>
-                            <th>District</th>
-                            <th>Contact</th>
-                            <th>Status</th>
-                            <th style="width: 180px;">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for h in pending_hospitals %}
-                        <tr>
-                            <td>{{ forloop.counter }}</td>
-                            <td>{{ h.hospital_name }}</td>
-                            <td>{{ h.district }}</td>
-                            <td>{{ h.contact_number }}</td>
-                            <td>
-                                <span class="badge badge-pending">Pending</span>
-                            </td>
-                            <td>
-                                <!-- Approve -->
-                                <a href="{% url 'approve_hospital' h.id %}"
-                                   class="btn btn-sm btn-approve"
-                                   onclick="return confirm('Approve this hospital?')">
-                                    Approve
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>Hospital Identity</th>
+                        <th>Location</th>
+                        <th>Contact Details</th>
+                        <th>Action Required</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in pending_hospitals %}
+                    <tr>
+                        <td>
+                            <div class="hospital-name-cell">
+                                <div class="hospital-icon">
+                                    <i class="fas fa-clinic-medical"></i>
+                                </div>
+                                <div>
+                                    <span class="name-main">{{ h.hospital_name }}</span>
+                                    <span class="name-sub">Reg: {{ h.registration_number }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="district-pill">{{ h.district }}</span>
+                        </td>
+                        <td>
+                            <div class="contact-info">
+                                <span><i class="fas fa-phone-alt"></i> {{ h.contact_number }}</span>
+                                <span><i class="fas fa-envelope"></i> {{ h.email }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 10px;">
+                                <a href="{% url 'approve_hospital' h.id %}" class="btn-premium btn-approve-modern"
+                                    onclick="return confirm('Confirm Approval?')">
+                                    <i class="fas fa-check"></i> Approve
                                 </a>
-
-                                <!-- Reject -->
-                                <a href="{% url 'reject_hospital' h.id %}"
-                                   class="btn btn-sm btn-reject"
-                                   onclick="return confirm('Reject this hospital?')">
-                                    Reject
+                                <a href="{% url 'reject_hospital' h.id %}" class="btn-premium btn-reject-modern"
+                                    onclick="return confirm('Confirm Rejection?')">
+                                    <i class="fas fa-times"></i> Reject
                                 </a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
             {% else %}
-                <p class="text-center text-muted mb-0">
-                    No pending hospitals 🎉
-                </p>
+            <div class="premium-empty-state">
+                <i class="fas fa-check-circle empty-icon" style="color: var(--success);"></i>
+                <p class="empty-text">Excellent! All pending requests have been processed.</p>
+            </div>
             {% endif %}
         </div>
     </div>
 
-</div>
-
-<h2 class="page-title">🏥 Registered Hospitals</h2>
-
-<div class="card">
-    <div class="card-header">
-        <h5 class="mb-0">Hospital Requests</h5>
-    </div>
-
-    <div class="card-body">
-
-        <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Hospital Name</th>
-                    <th>District</th>
-                    <th>Contact</th>
-                    <th>Email</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-
-            <tbody>
-            {% for h in hospitals %}
-            <tr>
-                <td>{{ forloop.counter }}</td>
-                <td><strong>{{ h.hospital_name }}</strong></td>
-                <td>{{ h.district }}</td>
-                <td>{{ h.contact_number }}</td>
-                <td>{{ h.email }}</td>
-
-                <td>
-                    {% if h.is_approved %}
-                        <span class="badge-approved">Approved</span>
-                    {% else %}
-                        <span class="badge-pending">Pending</span>
-                    {% endif %}
-                </td>
-
-                <td>
-                    {% if not h.is_approved %}
-                        <a href="{% url 'approve_hospital' h.id %}" class="btn-action btn-approve">
-                            ✔ Approve
-                        </a>
-                        <a href="{% url 'reject_hospital' h.id %}" class="btn-action btn-reject">
-                            ✖ Reject
-                        </a>
-                    {% else %}
-                        <span style="color:#999;">No Action</span>
-                    {% endif %}
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="7">
-                    <div class="empty-box">
-                        🏥 No hospital requests available
-                    </div>
-                </td>
-            </tr>
-            {% endfor %}
-            </tbody>
-
-        </table>
+    <!-- APPROVED HOSPITALS LIST -->
+    <div class="premium-card">
+        <div class="card-top-accent accent-approved"></div>
+        <div class="card-inner-header">
+            <h5>✅ Approved Hospitals</h5>
+            <span class="district-pill" style="background: #e6fffa; color: #38a169;">
+                {{ approved_hospitals|length }} Verified
+            </span>
         </div>
-
+        <div class="premium-table-container">
+            {% if approved_hospitals %}
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>Institution</th>
+                        <th>Location</th>
+                        <th>Connectivity</th>
+                        <th>Verification Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in approved_hospitals %}
+                    <tr>
+                        <td>
+                            <div class="hospital-name-cell">
+                                <div class="hospital-icon" style="color: var(--success); background: #f0fff4;">
+                                    <i class="fas fa-hospital-user"></i>
+                                </div>
+                                <div>
+                                    <span class="name-main">{{ h.hospital_name }}</span>
+                                    <span class="name-sub">{{ h.hospital_type }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="district-pill">{{ h.district }}</span>
+                        </td>
+                        <td>
+                            <div class="contact-info">
+                                <span><i class="fas fa-phone"></i> {{ h.contact_number }}</span>
+                                <span><i class="fas fa-at"></i> {{ h.email }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-approved">
+                                <i class="fas fa-shield-alt"></i> Verified
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="premium-empty-state">
+                <i class="fas fa-search empty-icon"></i>
+                <p class="empty-text">No approved hospitals found in the database.</p>
+            </div>
+            {% endif %}
+        </div>
     </div>
-</div>
 
 </div>
 

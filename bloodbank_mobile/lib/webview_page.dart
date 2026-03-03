@@ -31,7 +31,9 @@ class _WebViewPageState extends State<WebViewPage> {
           },
         ),
       )
-      ..loadRequest(Uri.parse("http://10.0.2.2:8002"));
+      // For Android Emulator: use http://10.0.2.2:8002
+      // For Physical Device: use http://192.168.29.1:8002 (your computer's IP)
+      ..loadRequest(Uri.parse("http://192.168.29.1:8002"));
   }
 
   @override

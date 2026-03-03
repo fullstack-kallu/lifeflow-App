@@ -1,195 +1,250 @@
 {% extends "admin/admin_header.html" %}
-
+{% load static %}
 {% block content %}
+
+<style>
+    /* ================== PAGE BACKGROUND ================== */
+    .page-container {
+        padding: 30px;
+        background: linear-gradient(to right, #f4f7fa, #eef2f7);
+        min-height: 100vh;
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ================== STAT CARDS ================== */
+    .stat-card {
+        border-radius: 18px;
+        color: white;
+        padding: 25px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+        transition: 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+    }
+
+    .stat-icon {
+        font-size: 2.8rem;
+        margin-right: 20px;
+    }
+
+    .stat-content h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .stat-content p {
+        margin: 0;
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    /* Medical Theme Gradients */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+    }
+
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #11998e, #38ef7d);
+    }
+
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #f7971e, #ffd200);
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #c31432, #240b36);
+    }
+
+    /* ================== CARDS ================== */
+    .card {
+        border-radius: 18px;
+        border: 1px solid rgba(0, 0, 0, 0.03);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        transition: 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-4px);
+    }
+
+    .card-header {
+        border-radius: 18px 18px 0 0 !important;
+        background: #fff;
+        font-weight: 600;
+    }
+
+    /* ================== TABLE ================== */
+    .table thead th {
+        background: #f1f3f5;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table tbody tr:hover {
+        background: linear-gradient(to right, #f8f9fc, #f1f4f9);
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    /* ================== BADGES ================== */
+    .badge {
+        border-radius: 25px;
+        padding: 6px 12px;
+        font-size: 0.75rem;
+    }
+
+    /* ================== BUTTONS ================== */
+    .btn {
+        border-radius: 10px;
+        font-weight: 500;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #c31432, #240b36);
+        border: none;
+        box-shadow: 0 5px 15px rgba(195, 20, 50, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+    }
+
+    /* ================== AVATAR ================== */
+    .avatar-sm {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #c31432, #240b36);
+        color: white;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* ================== PROGRESS ================== */
+    .progress {
+        height: 8px;
+        border-radius: 10px;
+    }
+
+    .progress-bar {
+        background: linear-gradient(90deg, #c31432, #240b36);
+    }
+
+    /* ================== MODAL ================== */
+    .modal-content {
+        border-radius: 18px;
+        border: none;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+</style>
+
 <div class="page-container">
-    <!-- Header Section -->
-    <div class="page-header mb-4">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h2 class="mb-1">🏥 Blood Camps Management</h2>
-                <p class="text-muted mb-0">Monitor and manage blood donation camps</p>
-            </div>
-            <div class="d-flex align-items-center">
-                <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addCampModal">
-                    <i class="fas fa-plus me-1"></i> Add New Camp
-                </button>
-                <button class="btn btn-outline-primary" onclick="exportData()">
-                    <i class="fas fa-download me-1"></i> Export
-                </button>
-            </div>
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 style="font-weight:700;">🩸 Blood Donation Camps</h2>
+            <p class="text-muted mb-0">Healthcare Administration Panel</p>
         </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCampModal">
+            <i class="fas fa-plus me-2"></i>Schedule Camp
+        </button>
     </div>
 
-    <!-- Statistics Cards -->
-    <div class="row mb-4">
-        <div class="col-lg-3 col-md-6 mb-3">
-            <div class="stat-card bg-primary">
-                <div class="stat-icon">
-                    <i class="fas fa-calendar-alt"></i>
-                </div>
+    <!-- STATISTICS -->
+    <!-- <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card bg-gradient-primary">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
                 <div class="stat-content">
-                    <h3>{{ camps|length }}</h3>
+                    <h3>{{ total_camps|default:12 }}</h3>
                     <p>Total Camps</p>
                 </div>
             </div>
         </div>
-        <div class="col-lg-3 col-md-6 mb-3">
-            <div class="stat-card bg-success">
-                <div class="stat-icon">
-                    <i class="fas fa-check-circle"></i>
-                </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="stat-card bg-gradient-success">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
                 <div class="stat-content">
-                    <h3>{{ completed_camps|default:0 }}</h3>
-                    <p>Completed</p>
+                    <h3>{{ total_donors|default:486 }}</h3>
+                    <p>Total Donors</p>
                 </div>
             </div>
         </div>
-        <div class="col-lg-3 col-md-6 mb-3">
-            <div class="stat-card bg-warning">
-                <div class="stat-icon">
-                    <i class="fas fa-clock"></i>
-                </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="stat-card bg-gradient-warning">
+                <div class="stat-icon"><i class="fas fa-tint"></i></div>
                 <div class="stat-content">
-                    <h3>{{ upcoming_camps|default:0 }}</h3>
-                    <p>Upcoming</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6 mb-3">
-            <div class="stat-card bg-info">
-                <div class="stat-icon">
-                    <i class="fas fa-tint"></i>
-                </div>
-                <div class="stat-content">
-                    <h3>{{ total_units|default:0 }}</h3>
+                    <h3>{{ total_units|default:724 }}</h3>
                     <p>Units Collected</p>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- Filters and Search -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h5 class="mb-0">🔍 Filter and Search Blood Camps</h5>
-        </div>
-        <div class="card-body">
-            <form method="GET" class="row g-3">
-                <div class="col-md-3">
-                    <label class="form-label">Search</label>
-                    <div class="input-group">
-                        <input type="text" name="search" class="form-control" placeholder="Search camps..." value="{{ search_query|default:'' }}">
-                        <button class="btn btn-outline-secondary" type="button" id="searchBtn">
-                            <i class="fas fa-search"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Status</label>
-                    <select name="status" class="form-select">
-                        <option value="">All Status</option>
-                        {% for status in status_choices %}
-                        <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Hospital</label>
-                    <select name="hospital" class="form-select">
-                        <option value="">All Hospitals</option>
-                        {% for hospital in hospitals %}
-                        <option value="{{ hospital.id }}" {% if selected_hospital == hospital.id|stringformat:"s" %}selected{% endif %}>{{ hospital.hospital_name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Month</label>
-                    <select name="month" class="form-select">
-                        <option value="">All Months</option>
-                        <option value="1" {% if selected_month == '1' %}selected{% endif %}>January</option>
-                        <option value="2" {% if selected_month == '2' %}selected{% endif %}>February</option>
-                        <option value="3" {% if selected_month == '3' %}selected{% endif %}>March</option>
-                        <option value="4" {% if selected_month == '4' %}selected{% endif %}>April</option>
-                        <option value="5" {% if selected_month == '5' %}selected{% endif %}>May</option>
-                        <option value="6" {% if selected_month == '6' %}selected{% endif %}>June</option>
-                        <option value="7" {% if selected_month == '7' %}selected{% endif %}>July</option>
-                        <option value="8" {% if selected_month == '8' %}selected{% endif %}>August</option>
-                        <option value="9" {% if selected_month == '9' %}selected{% endif %}>September</option>
-                        <option value="10" {% if selected_month == '10' %}selected{% endif %}>October</option>
-                        <option value="11" {% if selected_month == '11' %}selected{% endif %}>November</option>
-                        <option value="12" {% if selected_month == '12' %}selected{% endif %}>December</option>
-                    </select>
-                </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary me-2">
-                        <i class="fas fa-filter me-1"></i> Filter
-                    </button>
-                    <a href="{% url 'admin_blood_camps' %}" class="btn btn-outline-secondary">
-                        <i class="fas fa-times me-1"></i> Clear
-                    </a>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Blood Camps Table -->
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">📋 Blood Donation Camps</h5>
-            <div class="d-flex align-items-center">
-                <div class="me-2">
-                    <select class="form-select form-select-sm" id="entriesPerPage">
-                        <option value="10">10 entries</option>
-                        <option value="25">25 entries</option>
-                        <option value="50">50 entries</option>
-                        <option value="100">100 entries</option>
-                    </select>
-                </div>
-                <div class="btn-group btn-group-sm">
-                    <button class="btn btn-outline-secondary active" id="gridViewBtn">
-                        <i class="fas fa-th-list"></i>
-                    </button>
-                    <button class="btn btn-outline-secondary" id="cardViewBtn">
-                        <i class="fas fa-th-large"></i>
-                    </button>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card bg-gradient-info">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-content">
+                    <h3>{{ upcoming_camps|default:3 }}</h3>
+                    <p>Upcoming</p>
                 </div>
             </div>
         </div>
+    </div> -->
+
+    <!-- TABLE -->
+    <div class="card">
+        <div class="card-header">
+            📋 Camps List
+        </div>
         <div class="card-body">
+
             {% if camps %}
             <div class="table-responsive">
-                <table class="table table-hover table-striped" id="campsTable">
-                    <thead class="table-dark">
+                <table class="table table-hover">
+                    <thead>
                         <tr>
-                            <th>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="selectAll">
-                                </div>
-                            </th>
-                            <th>ID <i class="fas fa-sort ms-1"></i></th>
-                            <th>Camp Title <i class="fas fa-sort ms-1"></i></th>
-                            <th>Hospital <i class="fas fa-sort ms-1"></i></th>
-                            <th>Date <i class="fas fa-sort ms-1"></i></th>
-                            <th>Location</th>
+                            <th>ID</th>
+                            <th>Camp</th>
+                            <th>Hospital</th>
+                            <th>Date</th>
                             <th>Status</th>
-                            <th>Donors <i class="fas fa-sort ms-1"></i></th>
-                            <th>Units <i class="fas fa-sort ms-1"></i></th>
-                            <th>Progress</th>
-                            <th>Actions</th>
+                            <th>Donors</th>
+                            <th>Units</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for camp in camps %}
                         <tr>
-                            <td>
-                                <div class="form-check">
-                                    <input class="form-check-input camp-checkbox" type="checkbox" value="{{ camp.id }}">
-                                </div>
-                            </td>
-                            <td>{{ camp.id }}</td>
+                            <td>#{{ camp.id }}</td>
+
                             <td>
                                 <div class="d-flex align-items-center">
-                                    <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                    <div class="avatar-sm me-3">
                                         {{ camp.title|make_list|first|upper }}
                                     </div>
                                     <div>
@@ -198,877 +253,38 @@
                                     </div>
                                 </div>
                             </td>
+
                             <td>{{ camp.hospital.hospital_name }}</td>
                             <td>{{ camp.camp_date|date:"M d, Y" }}</td>
-                            <td>{{ camp.location }}</td>
+
                             <td>
                                 {% if camp.status == 'UPCOMING' %}
-                                    <span class="badge bg-primary">Upcoming</span>
+                                <span class="badge bg-primary">Upcoming</span>
                                 {% elif camp.status == 'COMPLETED' %}
-                                    <span class="badge bg-success">Completed</span>
+                                <span class="badge bg-success">Completed</span>
                                 {% else %}
-                                    <span class="badge bg-danger">Cancelled</span>
+                                <span class="badge bg-danger">Cancelled</span>
                                 {% endif %}
                             </td>
+
                             <td>{{ camp.donors_count|default:0 }}</td>
                             <td>{{ camp.units_collected|default:0 }}</td>
-                            <td>
-                                {% with donors_count=camp.donors_count|default:0 %}
-                                <div class="progress" style="height: 6px;">
-                                    <!-- <div class="progress-bar bg-success" role="progressbar" 
-                                         style="width: {% if donors_count > 100 %}100%{% else %}{{ donors_count }}%{% endif %}"
-                                         aria-valuenow="{{ donors_count }}" 
-                                         aria-valuemin="0" aria-valuemax="100">
-                                    </div> -->
-                                </div>
-                                <small class="text-muted">{{ donors_count }} donors</small>
-                                {% endwith %}
-                            </td>
-                            <td>
-                                <!-- <div class="btn-group btn-group-sm">
-                                    <button class="btn btn-outline-primary" onclick="viewDetails({{ camp.id }})" title="View Details">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                    <button class="btn btn-outline-warning" onclick="editCamp({{ camp.id }})" title="Edit">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                    {% if camp.status == 'UPCOMING' %}
-                                    <button class="btn btn-outline-success" onclick="completeCamp({{ camp.id }})" title="Mark as Completed">
-                                        <i class="fas fa-check"></i>
-                                    </button>
-                                    {% endif %}
-                                    <button class="btn btn-outline-danger" onclick="deleteCamp({{ camp.id }})" title="Delete">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </div> -->
-                            </td>
+
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-            
-            <!-- Pagination -->
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                <div>
-                    <small class="text-muted">Showing 1 to {{ camps|length }} of {{ total_camps|default:camps|length }} entries</small>
-                </div>
-                <nav>
-                    <ul class="pagination pagination-sm mb-0">
-                        <li class="page-item disabled">
-                            <a class="page-link" href="#" tabindex="-1">Previous</a>
-                        </li>
-                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                        <li class="page-item"><a class="page-link" href="#">2</a></li>
-                        <li class="page-item"><a class="page-link" href="#">3</a></li>
-                        <li class="page-item">
-                            <a class="page-link" href="#">Next</a>
-                        </li>
-                    </ul>
-                </nav>
-            </div>
             {% else %}
             <div class="text-center py-5">
-                <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">No blood camps found</h5>
-                <p class="text-muted">No camps have been scheduled yet</p>
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCampModal">
-                    <i class="fas fa-plus me-1"></i> Schedule First Camp
-                </button>
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h5>No Blood Camps Found</h5>
             </div>
             {% endif %}
+
         </div>
     </div>
 
-    <!-- Charts Section -->
-    <div class="row mt-4">
-        <div class="col-lg-8 mb-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">📊 Camps by Month</h5>
-                </div>
-                <div class="card-body">
-                    <canvas id="campsChart" height="100"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-4 mb-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">🩸 Blood Types Distribution</h5>
-                </div>
-                <div class="card-body">
-                    <canvas id="bloodTypesChart" height="200"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
 </div>
 
-<!-- Camp Details Modal -->
-<div class="modal fade" id="campModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Blood Camp Details</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body" id="campDetails">
-                <!-- Details will be loaded here -->
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" id="editCampBtn">Edit Camp</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Add/Edit Camp Modal -->
-<div class="modal fade" id="addCampModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="campModalTitle">Add New Blood Camp</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <form id="campForm">
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="campTitle" class="form-label">Camp Title</label>
-                            <input type="text" class="form-control" id="campTitle" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="organizerName" class="form-label">Organizer Name</label>
-                            <input type="text" class="form-control" id="organizerName" required>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="hospital" class="form-label">Hospital</label>
-                            <select class="form-select" id="hospital" required>
-                                <option value="">Select Hospital</option>
-                                {% for hospital in hospitals %}
-                                <option value="{{ hospital.id }}">{{ hospital.hospital_name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="campDate" class="form-label">Camp Date</label>
-                            <input type="date" class="form-control" id="campDate" required>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="campTime" class="form-label">Camp Time</label>
-                            <input type="time" class="form-control" id="campTime" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="location" class="form-label">Location</label>
-                            <input type="text" class="form-control" id="location" required>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="description" class="form-label">Description</label>
-                        <textarea class="form-control" id="description" rows="3"></textarea>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="expectedDonors" class="form-label">Expected Donors</label>
-                            <input type="number" class="form-control" id="expectedDonors" min="0">
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="contactNumber" class="form-label">Contact Number</label>
-                            <input type="tel" class="form-control" id="contactNumber">
-                        </div>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="saveCampBtn">Save Camp</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Delete Confirmation Modal -->
-<div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title">Confirm Delete</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <p>Are you sure you want to delete this blood camp? This action cannot be undone.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<style>
-    /* Custom Styles */
-    .page-container {
-        padding: 20px;
-        max-width: 100%;
-        animation: fadeIn 0.5s ease;
-    }
-    
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    
-    .stat-card {
-        border-radius: 10px;
-        color: white;
-        padding: 20px;
-        display: flex;
-        align-items: center;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        height: 100%;
-    }
-    
-    .stat-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-    }
-    
-    .stat-icon {
-        font-size: 2.5rem;
-        opacity: 0.8;
-        margin-right: 15px;
-    }
-    
-    .stat-content h3 {
-        font-size: 2rem;
-        font-weight: 700;
-        margin-bottom: 5px;
-    }
-    
-    .stat-content p {
-        margin: 0;
-        opacity: 0.9;
-    }
-    
-    .bg-primary {
-        background: linear-gradient(135deg, #007bff, #0056b3) !important;
-    }
-    
-    .bg-success {
-        background: linear-gradient(135deg, #28a745, #1e7e34) !important;
-    }
-    
-    .bg-warning {
-        background: linear-gradient(135deg, #ffc107, #d39e00) !important;
-    }
-    
-    .bg-info {
-        background: linear-gradient(135deg, #17a2b8, #138496) !important;
-    }
-    
-    .card {
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-        border: none;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-    
-    .card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-    }
-    
-    .card-header {
-        border-radius: 10px 10px 0 0 !important;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-        background-color: #fff;
-    }
-    
-    .table th {
-        border-top: none;
-        font-weight: 600;
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    
-    .table td {
-        vertical-align: middle;
-    }
-    
-    .btn-group .btn {
-        border-radius: 0;
-    }
-    
-    .btn-group .btn:first-child {
-        border-top-left-radius: 0.25rem;
-        border-bottom-left-radius: 0.25rem;
-    }
-    
-    .btn-group .btn:last-child {
-        border-top-right-radius: 0.25rem;
-        border-bottom-right-radius: 0.25rem;
-    }
-    
-    .avatar-sm {
-        width: 36px;
-        height: 36px;
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
-    
-    .progress {
-        background-color: #e9ecef;
-        border-radius: 10px;
-    }
-    
-    .pagination .page-link {
-        border-radius: 0.25rem;
-        margin: 0 2px;
-        border: 1px solid #dee2e6;
-    }
-    
-    .pagination .page-item.active .page-link {
-        background-color: #007bff;
-        border-color: #007bff;
-    }
-    
-    .form-control:focus, .form-select:focus {
-        border-color: #007bff;
-        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-    }
-    
-    .modal-header {
-        border-radius: 10px 10px 0 0;
-    }
-    
-    .modal-content {
-        border-radius: 10px;
-        border: none;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-    }
-    
-    .badge {
-        font-size: 0.75rem;
-        padding: 0.375rem 0.75rem;
-        border-radius: 0.25rem;
-    }
-    
-    .fa-sort {
-        cursor: pointer;
-        opacity: 0.5;
-    }
-    
-    .fa-sort:hover {
-        opacity: 1;
-    }
-    
-    /* Card View Styles */
-    .card-view {
-        display: none;
-    }
-    
-    .camp-card {
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        height: 100%;
-    }
-    
-    .camp-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-    }
-    
-    .camp-card .card-header {
-        background: linear-gradient(135deg, #007bff, #0056b3);
-        color: white;
-        border-radius: 10px 10px 0 0 !important;
-    }
-    
-    .camp-card .card-body {
-        padding: 1.25rem;
-    }
-    
-    .camp-card .progress {
-        height: 8px;
-        margin-top: 0.5rem;
-    }
-</style>
-
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize Charts
-    initCharts();
-    
-    // Initialize Table Sort
-    initTableSort();
-    
-    // Initialize View Toggle
-    initViewToggle();
-    
-    // Initialize Select All Checkbox
-    initSelectAll();
-    
-    // Initialize Form Validation
-    initFormValidation();
-});
-
-// Initialize Charts
-function initCharts() {
-    // Camps by Month Chart
-    const campsCtx = document.getElementById('campsChart').getContext('2d');
-    const campsChart = new Chart(campsCtx, {
-        type: 'bar',
-        data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-            datasets: [{
-                label: 'Number of Camps',
-                data: [5, 8, 12, 7, 9, 11, 6, 8, 10, 7, 5, 9],
-                backgroundColor: 'rgba(0, 123, 255, 0.5)',
-                borderColor: 'rgba(0, 123, 255, 1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        precision: 0
-                    }
-                }
-            }
-        }
-    });
-    
-    // Blood Types Distribution Chart
-    const bloodTypesCtx = document.getElementById('bloodTypesChart').getContext('2d');
-    const bloodTypesChart = new Chart(bloodTypesCtx, {
-        type: 'doughnut',
-        data: {
-            labels: ['O+', 'A+', 'B+', 'AB+', 'O-', 'A-', 'B-', 'AB-'],
-            datasets: [{
-                data: [37, 36, 10, 6, 6, 3, 2, 1],
-                backgroundColor: [
-                    '#FF6384',
-                    '#36A2EB',
-                    '#FFCE56',
-                    '#4BC0C0',
-                    '#9966FF',
-                    '#FF9F40',
-                    '#FF6384',
-                    '#C9CBCF'
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }
-    });
-}
-
-// Initialize Table Sort
-function initTableSort() {
-    const sortIcons = document.querySelectorAll('.fa-sort');
-    
-    sortIcons.forEach(icon => {
-        icon.addEventListener('click', function() {
-            const column = this.parentElement.textContent.trim();
-            const table = document.getElementById('campsTable');
-            const tbody = table.querySelector('tbody');
-            const rows = Array.from(tbody.querySelectorAll('tr'));
-            
-            // Toggle sort direction
-            const isAscending = this.classList.contains('fa-sort-up');
-            
-            // Reset all sort icons
-            sortIcons.forEach(i => {
-                i.classList.remove('fa-sort-up', 'fa-sort-down');
-                i.classList.add('fa-sort');
-            });
-            
-            // Set current sort icon
-            if (isAscending) {
-                this.classList.remove('fa-sort-up');
-                this.classList.add('fa-sort-down');
-            } else {
-                this.classList.remove('fa-sort');
-                this.classList.add('fa-sort-up');
-            }
-            
-            // Determine column index
-            let columnIndex;
-            const headers = table.querySelectorAll('th');
-            for (let i = 0; i < headers.length; i++) {
-                if (headers[i].textContent.includes(column)) {
-                    columnIndex = i;
-                    break;
-                }
-            }
-            
-            // Sort rows
-            rows.sort((a, b) => {
-                const aValue = a.cells[columnIndex].textContent.trim();
-                const bValue = b.cells[columnIndex].textContent.trim();
-                
-                // Check if values are numeric
-                const aNum = parseFloat(aValue);
-                const bNum = parseFloat(bValue);
-                
-                if (!isNaN(aNum) && !isNaN(bNum)) {
-                    return isAscending ? aNum - bNum : bNum - aNum;
-                } else {
-                    return isAscending 
-                        ? aValue.localeCompare(bValue) 
-                        : bValue.localeCompare(aValue);
-                }
-            });
-            
-            // Reorder rows in the DOM
-            rows.forEach(row => tbody.appendChild(row));
-        });
-    });
-}
-
-// Initialize View Toggle
-function initViewToggle() {
-    const gridViewBtn = document.getElementById('gridViewBtn');
-    const cardViewBtn = document.getElementById('cardViewBtn');
-    const tableView = document.querySelector('.table-responsive');
-    const cardView = document.createElement('div');
-    cardView.className = 'card-view row';
-    
-    // Insert card view after table view
-    tableView.parentNode.insertBefore(cardView, tableView.nextSibling);
-    
-    gridViewBtn.addEventListener('click', function() {
-        gridViewBtn.classList.add('active');
-        cardViewBtn.classList.remove('active');
-        tableView.style.display = 'block';
-        cardView.style.display = 'none';
-    });
-    
-    cardViewBtn.addEventListener('click', function() {
-        cardViewBtn.classList.add('active');
-        gridViewBtn.classList.remove('active');
-        tableView.style.display = 'none';
-        cardView.style.display = 'flex';
-        
-        // Generate card view if not already generated
-        if (cardView.children.length === 0) {
-            generateCardView();
-        }
-    });
-    
-    function generateCardView() {
-        const rows = document.querySelectorAll('#campsTable tbody tr');
-        
-        rows.forEach(row => {
-            const cells = row.querySelectorAll('td');
-            const id = cells[0].textContent.trim();
-            const title = cells[1].querySelector('strong').textContent;
-            const organizer = cells[1].querySelector('small').textContent;
-            const hospital = cells[2].textContent;
-            const date = cells[3].textContent;
-            const location = cells[4].textContent;
-            const statusBadge = cells[5].innerHTML;
-            const donors = cells[6].textContent;
-            const units = cells[7].textContent;
-            const progressBar = cells[8].innerHTML;
-            const actions = cells[9].innerHTML;
-            
-            const card = document.createElement('div');
-            card.className = 'col-md-6 col-lg-4 mb-4';
-            card.innerHTML = `
-                <div class="camp-card card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h6 class="mb-0">${title}</h6>
-                        ${statusBadge}
-                    </div>
-                    <div class="card-body">
-                        <p class="mb-1"><strong>Organizer:</strong> ${organizer}</p>
-                        <p class="mb-1"><strong>Hospital:</strong> ${hospital}</p>
-                        <p class="mb-1"><strong>Date:</strong> ${date}</p>
-                        <p class="mb-1"><strong>Location:</strong> ${location}</p>
-                        <p class="mb-1"><strong>Donors:</strong> ${donors}</p>
-                        <p class="mb-1"><strong>Units:</strong> ${units}</p>
-                        <div class="mt-2">
-                            <div class="d-flex justify-content-between">
-                                <small>Progress</small>
-                                <small>${donors} donors</small>
-                            </div>
-                            ${progressBar}
-                        </div>
-                        <div class="mt-3">
-                            ${actions}
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            cardView.appendChild(card);
-        });
-    }
-}
-
-// Initialize Select All Checkbox
-function initSelectAll() {
-    const selectAll = document.getElementById('selectAll');
-    const checkboxes = document.querySelectorAll('.camp-checkbox');
-    
-    selectAll.addEventListener('change', function() {
-        checkboxes.forEach(checkbox => {
-            checkbox.checked = this.checked;
-        });
-    });
-    
-    checkboxes.forEach(checkbox => {
-        checkbox.addEventListener('change', function() {
-            selectAll.checked = checkboxes.length === document.querySelectorAll('.camp-checkbox:checked').length;
-        });
-    });
-}
-
-// Initialize Form Validation
-function initFormValidation() {
-    const campForm = document.getElementById('campForm');
-    const saveCampBtn = document.getElementById('saveCampBtn');
-    
-    saveCampBtn.addEventListener('click', function() {
-        if (campForm.checkValidity()) {
-            // Form is valid, submit it
-            campForm.submit();
-        } else {
-            // Form is invalid, show validation feedback
-            campForm.classList.add('was-validated');
-        }
-    });
-}
-
-// View Camp Details
-function viewDetails(campId) {
-    // Make an AJAX call to get camp details
-    // For demo purposes, we'll use static content
-    
-    const campDetails = document.getElementById('campDetails');
-    campDetails.innerHTML = `
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <h6 class="text-muted">Camp Title</h6>
-                <p class="fw-bold">Summer Blood Drive</p>
-            </div>
-            <div class="col-md-6">
-                <h6 class="text-muted">Organizer</h6>
-                <p class="fw-bold">John Smith</p>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <h6 class="text-muted">Hospital</h6>
-                <p class="fw-bold">City General Hospital</p>
-            </div>
-            <div class="col-md-6">
-                <h6 class="text-muted">Date</h6>
-                <p class="fw-bold">June 15, 2023</p>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <h6 class="text-muted">Time</h6>
-                <p class="fw-bold">9:00 AM - 5:00 PM</p>
-            </div>
-            <div class="col-md-6">
-                <h6 class="text-muted">Location</h6>
-                <p class="fw-bold">Downtown Community Center</p>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <h6 class="text-muted">Status</h6>
-                <p class="fw-bold"><span class="badge bg-success">Completed</span></p>
-            </div>
-            <div class="col-md-6">
-                <h6 class="text-muted">Contact Number</h6>
-                <p class="fw-bold">+1 (555) 123-4567</p>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <h6 class="text-muted">Expected Donors</h6>
-                <p class="fw-bold">50</p>
-            </div>
-            <div class="col-md-6">
-                <h6 class="text-muted">Actual Donors</h6>
-                <p class="fw-bold">45</p>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <h6 class="text-muted">Units Collected</h6>
-                <p class="fw-bold">67</p>
-            </div>
-            <div class="col-md-6">
-                <h6 class="text-muted">Target Units</h6>
-                <p class="fw-bold">75</p>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-12">
-                <h6 class="text-muted">Description</h6>
-                <p>This blood donation camp was organized to meet the increasing demand for blood during the summer season. The event was well-publicized and attracted a large number of first-time donors. All necessary precautions were taken to ensure the safety of both donors and staff.</p>
-            </div>
-        </div>
-        <div class="row mt-3">
-            <div class="col-12">
-                <h6 class="text-muted">Blood Types Collected</h6>
-                <div class="row">
-                    <div class="col-md-3 col-6 mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>O+</span>
-                            <span class="fw-bold">25 units</span>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>A+</span>
-                            <span class="fw-bold">18 units</span>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>B+</span>
-                            <span class="fw-bold">12 units</span>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>AB+</span>
-                            <span class="fw-bold">8 units</span>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>O-</span>
-                            <span class="fw-bold">2 units</span>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>A-</span>
-                            <span class="fw-bold">1 unit</span>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>B-</span>
-                            <span class="fw-bold">1 unit</span>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>AB-</span>
-                            <span class="fw-bold">0 units</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    // Set up edit button
-    document.getElementById('editCampBtn').setAttribute('onclick', `editCamp(${campId})`);
-    
-    // Show modal
-    const modal = new bootstrap.Modal(document.getElementById('campModal'));
-    modal.show();
-}
-
-// Edit Camp
-function editCamp(campId) {
-    // Close details modal if open
-    const detailsModal = bootstrap.Modal.getInstance(document.getElementById('campModal'));
-    if (detailsModal) {
-        detailsModal.hide();
-    }
-    
-    // Set modal title
-    document.getElementById('campModalTitle').textContent = 'Edit Blood Camp';
-    
-    // In a real application, you would fetch camp data and populate the form
-    // For demo purposes, we'll just show the modal
-    
-    // Show modal
-    const modal = new bootstrap.Modal(document.getElementById('addCampModal'));
-    modal.show();
-}
-
-// Complete Camp
-function completeCamp(campId) {
-    if (confirm('Are you sure you want to mark this camp as completed?')) {
-        // Make an AJAX call to update camp status
-        // For demo purposes, we'll just show an alert
-        alert('Camp marked as completed!');
-        
-        // In a real application, you would:
-        // 1. Make an AJAX call to update the camp status
-        // 2. On success, reload the page or update the table row
-    }
-}
-
-// Delete Camp
-function deleteCamp(campId) {
-    // Set up delete confirmation modal
-    document.getElementById('confirmDeleteBtn').setAttribute('onclick', `confirmDelete(${campId})`);
-    
-    // Show modal
-    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
-    modal.show();
-}
-
-// Confirm Delete
-function confirmDelete(campId) {
-    // Make an AJAX call to delete the camp
-    // For demo purposes, we'll just show an alert
-    alert('Camp deleted successfully!');
-    
-    // Hide modal
-    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
-    modal.hide();
-    
-    // In a real application, you would:
-    // 1. Make an AJAX call to delete the camp
-    // 2. On success, remove the table row or reload the page
-}
-
-// Export Data
-function exportData() {
-    // In a real application, you would make an AJAX call to export the data
-    // For demo purposes, we'll just show an alert
-    alert('Exporting data...');
-    
-    // In a real application, you would:
-    // 1. Make an AJAX call to export the data
-    // 2. On success, download the file
-}
-</script>
 {% endblock %}

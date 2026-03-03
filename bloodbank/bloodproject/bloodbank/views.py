@@ -2031,11 +2031,15 @@ def admin_hospitals(request):
     # Get pending hospitals (not approved)
     pending_hospitals = Hospital.objects.filter(is_approved=False).order_by('-created_at')
     
+    # Get approved hospitals
+    approved_hospitals = Hospital.objects.filter(is_approved=True).order_by('-created_at')
+    
     # Get all hospitals
     hospitals = Hospital.objects.all().order_by('-created_at')
     
     return render(request, "admin/admin_hospitals.html", {
         'pending_hospitals': pending_hospitals,
+        'approved_hospitals': approved_hospitals,
         'hospitals': hospitals
     })
 
@@ -2101,6 +2105,11 @@ def admin_donations(request):
     if hospital_filter:
         donations = donations.filter(hospital_id=hospital_filter)
 
+    # Statistics counts
+    pending_count = BloodDonate.objects.filter(status='PENDING').count()
+    approved_count = BloodDonate.objects.filter(status='APPROVED').count()
+    completed_count = BloodDonate.objects.filter(status='COMPLETED').count()
+
     context = {
         'donations': donations,
         'status_choices': ['PENDING', 'APPROVED', 'COMPLETED', 'REJECTED'],
@@ -2109,6 +2118,9 @@ def admin_donations(request):
         'selected_status': status_filter,
         'selected_blood_group': blood_group_filter,
         'selected_hospital': hospital_filter,
+        'pending_count': pending_count,
+        'approved_count': approved_count,
+        'completed_count': completed_count,
     }
     return render(request, "admin/admin_donations.html", context)
 

@@ -1,191 +1,581 @@
 {% extends "admin/admin_header.html" %}
 
 {% block content %}
-<div class="page-container">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="mb-1">⚙️ System Settings</h2>
-            <p class="text-muted mb-0">Configure system preferences and settings</p>
-        </div>
+
+<style>
+    /* Modern Design Tokens */
+    :root {
+        --primary: #d10000;
+        --primary-dark: #8b0000;
+        --success: #1cc88a;
+        --warning: #f6c23e;
+        --danger: #e74a3b;
+        --info: #36b9cc;
+        --dark: #2c3e50;
+        --light: #f8f9fc;
+        --white: #ffffff;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Page Animations */
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    /* Page Container */
+    .admin-page-container {
+        padding: 30px;
+        background: #f4f7fa;
+        min-height: calc(100vh - 70px);
+        animation: fadeIn 0.8s ease;
+    }
+
+    /* Section Header */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .section-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--dark);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i {
+        color: var(--primary);
+        background: rgba(209, 0, 0, 0.1);
+        padding: 10px;
+        border-radius: 12px;
+    }
+
+    /* Settings Cards */
+    .settings-card {
+        background: var(--white);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin-bottom: 30px;
+        animation: slideUp 0.6s ease backwards;
+    }
+
+    .settings-card:nth-child(1) { animation-delay: 0s; }
+    .settings-card:nth-child(2) { animation-delay: 0.1s; }
+    .settings-card:nth-child(3) { animation-delay: 0.2s; }
+    .settings-card:nth-child(4) { animation-delay: 0.3s; }
+    .settings-card:nth-child(5) { animation-delay: 0.4s; }
+
+    .settings-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .settings-header i {
+        font-size: 20px;
+        color: var(--primary);
+    }
+
+    .settings-header h4 {
+        margin: 0;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .settings-body {
+        padding: 25px;
+    }
+
+    /* Form Elements */
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 8px;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid #edf2f7;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--dark);
+        background: var(--white);
+        transition: var(--transition);
+    }
+
+    .form-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(209, 0, 0, 0.1);
+        outline: none;
+    }
+
+    .form-helper {
+        font-size: 12px;
+        color: #718096;
+        margin-top: 6px;
+    }
+
+    /* Toggle Switch */
+    .toggle-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .toggle-wrapper:last-child {
+        border-bottom: none;
+    }
+
+    .toggle-info h5 {
+        margin: 0 0 5px 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .toggle-info p {
+        margin: 0;
+        font-size: 12px;
+        color: #718096;
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 50px;
+        height: 26px;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #cbd5e0;
+        transition: var(--transition);
+        border-radius: 26px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: var(--transition);
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+        background-color: var(--primary);
+    }
+
+    .toggle-switch input:checked + .toggle-slider:before {
+        transform: translateX(24px);
+    }
+
+    /* Buttons */
+    .btn-save {
+        padding: 14px 32px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+    }
+
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(209, 0, 0, 0.3);
+    }
+
+    .btn-reset {
+        padding: 14px 32px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition);
+        border: 2px solid #edf2f7;
+        background: transparent;
+        color: #718096;
+    }
+
+    .btn-reset:hover {
+        border-color: var(--danger);
+        color: var(--danger);
+    }
+
+    /* Action Card */
+    .action-card {
+        background: var(--white);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 25px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        animation: slideUp 0.6s ease backwards;
+        animation-delay: 0.5s;
+    }
+
+    /* Status Badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background: rgba(28, 200, 138, 0.15);
+        color: var(--success);
+    }
+
+    .status-inactive {
+        background: rgba(226, 232, 240, 1);
+        color: #718096;
+    }
+
+    /* Info Box */
+    .info-box {
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(54, 185, 204, 0.1));
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .info-box i {
+        font-size: 24px;
+        color: #3498db;
+    }
+
+    .info-box p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--dark);
+    }
+
+    /* Row Layout */
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .admin-page-container {
+            padding: 15px;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .action-card {
+            flex-direction: column;
+        }
+
+        .btn-save, .btn-reset {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="admin-page-container">
+
+    <!-- Section Header -->
+    <div class="section-header">
+        <h2 class="section-title">
+            <i class="fas fa-cogs"></i>
+            System Settings
+        </h2>
+        <span class="status-badge status-active">
+            <i class="fas fa-circle" style="font-size: 10px;"></i>
+            System Active
+        </span>
     </div>
 
-    <!-- Settings Form -->
+    <!-- Info Box -->
+    <div class="info-box">
+        <i class="fas fa-info-circle"></i>
+        <p>Configure your LifeFlow Blood Donation Platform settings. Changes will be applied immediately after saving.</p>
+    </div>
+
     <form method="POST">
         {% csrf_token %}
 
         <!-- General Settings -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">🏢 General Settings</h5>
+        <div class="settings-card">
+            <div class="settings-header">
+                <i class="fas fa-building"></i>
+                <h4>General Settings</h4>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
+            <div class="settings-body">
+                <div class="form-row">
+                    <div class="form-group">
                         <label class="form-label">System Name</label>
-                        <input type="text" class="form-control" name="system_name" value="{{ settings.system_name }}" required>
+                        <input type="text" class="form-input" name="system_name" value="{{ settings.system_name|default:'LifeFlow Blood Donation Platform' }}" required>
+                        <p class="form-helper">The name displayed in the header and emails</p>
                     </div>
-                    <div class="col-md-6">
+                    <div class="form-group">
                         <label class="form-label">Contact Email</label>
-                        <input type="email" class="form-control" name="contact_email" value="{{ settings.contact_email }}" required>
+                        <input type="email" class="form-input" name="contact_email" value="{{ settings.contact_email|default:'admin@lifeflow.com' }}" required>
+                        <p class="form-helper">Primary contact for system notifications</p>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Notification Settings -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">🔔 Notification Settings</h5>
+        <div class="settings-card">
+            <div class="settings-header">
+                <i class="fas fa-bell"></i>
+                <h4>Notification Settings</h4>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="emergency_notification" id="emergency_notification" {% if settings.emergency_notification %}checked{% endif %}>
-                            <label class="form-check-label" for="emergency_notification">
-                                Enable Emergency Notifications
-                            </label>
-                        </div>
-                        <small class="text-muted">Send notifications for emergency blood requests</small>
+            <div class="settings-body">
+                <div class="toggle-wrapper">
+                    <div class="toggle-info">
+                        <h5>Emergency Notifications</h5>
+                        <p>Send notifications for emergency blood requests</p>
                     </div>
-                    <div class="col-md-6">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="donation_reminders" id="donation_reminders" checked>
-                            <label class="form-check-label" for="donation_reminders">
-                                Enable Donation Reminders
-                            </label>
-                        </div>
-                        <small class="text-muted">Send reminders for upcoming donation appointments</small>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="emergency_notification" {% if settings.emergency_notification %}checked{% endif %}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-wrapper">
+                    <div class="toggle-info">
+                        <h5>Donation Reminders</h5>
+                        <p>Send reminders for upcoming donation appointments</p>
                     </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="donation_reminders" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-wrapper">
+                    <div class="toggle-info">
+                        <h5>Email Notifications</h5>
+                        <p>Receive email updates about system activities</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="email_notifications" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
                 </div>
             </div>
         </div>
 
         <!-- Approval Settings -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">✅ Approval Settings</h5>
+        <div class="settings-card">
+            <div class="settings-header">
+                <i class="fas fa-check-circle"></i>
+                <h4>Approval Settings</h4>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="auto_approval" id="auto_approval" {% if settings.auto_approval %}checked{% endif %}>
-                            <label class="form-check-label" for="auto_approval">
-                                Auto-approve Hospital Registrations
-                            </label>
-                        </div>
-                        <small class="text-muted">Automatically approve new hospital registrations</small>
+            <div class="settings-body">
+                <div class="toggle-wrapper">
+                    <div class="toggle-info">
+                        <h5>Auto-approve Hospital Registrations</h5>
+                        <p>Automatically approve new hospital registrations without manual review</p>
                     </div>
-                    <div class="col-md-6">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="require_verification" id="require_verification" checked>
-                            <label class="form-check-label" for="require_verification">
-                                Require Document Verification
-                            </label>
-                        </div>
-                        <small class="text-muted">Require document verification for hospitals</small>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="auto_approval" {% if settings.auto_approval %}checked{% endif %}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-wrapper">
+                    <div class="toggle-info">
+                        <h5>Require Document Verification</h5>
+                        <p>Require document verification for hospital registrations</p>
                     </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="require_verification" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-wrapper">
+                    <div class="toggle-info">
+                        <h5>User Email Verification</h5>
+                        <p>Require email verification for new user registrations</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="user_verification" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
                 </div>
             </div>
         </div>
 
-        <!-- System Settings -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">🔧 System Settings</h5>
+        <!-- System Configuration -->
+        <div class="settings-card">
+            <div class="settings-header">
+                <i class="fas fa-sliders-h"></i>
+                <h4>System Configuration</h4>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
+            <div class="settings-body">
+                <div class="form-row">
+                    <div class="form-group">
                         <label class="form-label">Donation Eligibility Period (Days)</label>
-                        <input type="number" class="form-control" name="eligibility_period" value="90" min="30" max="180">
-                        <small class="text-muted">Minimum days between donations</small>
+                        <input type="number" class="form-input" name="eligibility_period" value="90" min="30" max="180">
+                        <p class="form-helper">Minimum days between donations (default: 90)</p>
                     </div>
-                    <div class="col-md-6">
+                    <div class="form-group">
                         <label class="form-label">Emergency Response Time (Hours)</label>
-                        <input type="number" class="form-control" name="emergency_response_time" value="24" min="1" max="72">
-                        <small class="text-muted">Maximum response time for emergency requests</small>
+                        <input type="number" class="form-input" name="emergency_response_time" value="24" min="1" max="72">
+                        <p class="form-helper">Maximum response time for emergencies</p>
                     </div>
-                    <div class="col-md-6">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
                         <label class="form-label">Maximum Daily Donations per Hospital</label>
-                        <input type="number" class="form-control" name="max_daily_donations" value="50" min="10" max="200">
-                        <small class="text-muted">Limit daily donation capacity</small>
+                        <input type="number" class="form-input" name="max_daily_donations" value="50" min="10" max="200">
+                        <p class="form-helper">Limit daily donation capacity</p>
                     </div>
-                    <div class="col-md-6">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="maintenance_mode" id="maintenance_mode" {% if settings.maintenance_mode %}checked{% endif %}>
-                            <label class="form-check-label" for="maintenance_mode">
-                                Maintenance Mode
-                            </label>
-                        </div>
-                        <small class="text-muted">Enable maintenance mode (users cannot access)</small>
+                    <div class="form-group">
+                        <label class="form-label">Session Timeout (Minutes)</label>
+                        <input type="number" class="form-input" name="session_timeout" value="30" min="5" max="120">
+                        <p class="form-helper">Auto logout after inactivity</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Email Settings -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">📧 Email Settings</h5>
+        <!-- Maintenance Settings -->
+        <div class="settings-card">
+            <div class="settings-header">
+                <i class="fas fa-tools"></i>
+                <h4>Maintenance</h4>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">SMTP Server</label>
-                        <input type="text" class="form-control" name="smtp_server" value="smtp.gmail.com" placeholder="smtp.example.com">
+            <div class="settings-body">
+                <div class="toggle-wrapper">
+                    <div class="toggle-info">
+                        <h5>Maintenance Mode</h5>
+                        <p>Enable maintenance mode - users cannot access the platform</p>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">SMTP Port</label>
-                        <input type="number" class="form-control" name="smtp_port" value="587" placeholder="587">
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="maintenance_mode" {% if settings.maintenance_mode %}checked{% endif %}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-wrapper">
+                    <div class="toggle-info">
+                        <h5>Registration Open</h5>
+                        <p>Allow new user registrations</p>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Email Username</label>
-                        <input type="email" class="form-control" name="email_username" placeholder="your-email@example.com">
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="registration_open" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-wrapper">
+                    <div class="toggle-info">
+                        <h5>Emergency Requests Enabled</h5>
+                        <p>Allow users to create emergency blood requests</p>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Email Password</label>
-                        <input type="password" class="form-control" name="email_password" placeholder="Your email password">
-                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="emergency_enabled" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
                 </div>
             </div>
         </div>
 
         <!-- Action Buttons -->
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex gap-2 justify-content-end">
-                    <button type="button" class="btn btn-outline-secondary" onclick="resetSettings()">
-                        <i class="fas fa-undo"></i> Reset to Defaults
-                    </button>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Save Settings
-                    </button>
-                </div>
-            </div>
+        <div class="action-card">
+            <button type="button" class="btn-reset" onclick="resetSettings()">
+                <i class="fas fa-undo"></i>
+                Reset to Defaults
+            </button>
+            <button type="submit" class="btn-save">
+                <i class="fas fa-save"></i>
+                Save Settings
+            </button>
         </div>
     </form>
+
 </div>
 
 <script>
-function resetSettings() {
-    if (confirm('Are you sure you want to reset all settings to default values?')) {
-        // Reset form to default values
-        document.querySelector('input[name="system_name"]').value = 'LifeFlow Blood Donation Platform';
-        document.querySelector('input[name="contact_email"]').value = 'admin@lifeflow.com';
-        document.querySelector('input[name="eligibility_period"]').value = '90';
-        document.querySelector('input[name="emergency_response_time"]').value = '24';
-        document.querySelector('input[name="max_daily_donations"]').value = '50';
+    function resetSettings() {
+        if (confirm('Are you sure you want to reset all settings to default values?')) {
+            // Reset form values
+            document.querySelector('input[name="system_name"]').value = 'LifeFlow Blood Donation Platform';
+            document.querySelector('input[name="contact_email"]').value = 'admin@lifeflow.com';
+            document.querySelector('input[name="eligibility_period"]').value = '90';
+            document.querySelector('input[name="emergency_response_time"]').value = '24';
+            document.querySelector('input[name="max_daily_donations"]').value = '50';
+            document.querySelector('input[name="session_timeout"]').value = '30';
 
-        // Reset checkboxes
-        document.getElementById('emergency_notification').checked = true;
-        document.getElementById('donation_reminders').checked = true;
-        document.getElementById('auto_approval').checked = false;
-        document.getElementById('require_verification').checked = true;
-        document.getElementById('maintenance_mode').checked = false;
+            // Reset checkboxes to default (checked = true for most)
+            document.querySelector('input[name="emergency_notification"]').checked = true;
+            document.querySelector('input[name="donation_reminders"]').checked = true;
+            document.querySelector('input[name="email_notifications"]').checked = true;
+            document.querySelector('input[name="auto_approval"]').checked = false;
+            document.querySelector('input[name="require_verification"]').checked = true;
+            document.querySelector('input[name="user_verification"]').checked = true;
+            document.querySelector('input[name="maintenance_mode"]').checked = false;
+            document.querySelector('input[name="registration_open"]').checked = true;
+            document.querySelector('input[name="emergency_enabled"]').checked = true;
+        }
     }
-}
 </script>
+
 {% endblock %}
+
