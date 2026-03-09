@@ -25,10 +25,10 @@ SECRET_KEY = 'django-insecure-alj@$a$#^*)-5r4+l$w-f+ygn885v&#)(n9y5nopnrark!g=km
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['10.0.2.2', 'localhost', '127.0.0.1', '*.pythonanywhere.com', '192.168.29.1']
+ALLOWED_HOSTS = ['*']
 
 # CSRF settings for production
-CSRF_TRUSTED_ORIGINS = ['https://*.pythonanywhere.com']
+CSRF_TRUSTED_ORIGINS = ['https://*.pythonanywhere.com', 'http://localhost:8000', 'http://127.0.0.1:8000', 'http://192.168.29.175:8000']
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587

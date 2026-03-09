@@ -678,9 +678,21 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ---------- STEP 2 → STEP 3 ---------- */
     nextBtn2.addEventListener('click', function () {
 
-        const phone = document.getElementById('phone').value.trim();
+        const phoneInput = document.getElementById('phone');
+        const phone = phoneInput.value.trim();
+        
+        // Phone number validation for Indian mobile numbers
+        const phoneRegex = /^[6-9]\d{9}$/;
+        
         if (!phone) {
             alert("Please enter phone number");
+            phoneInput.focus();
+            return;
+        }
+        
+        if (!phoneRegex.test(phone)) {
+            alert("Please enter a valid 10-digit phone number (e.g., 9876543210)");
+            phoneInput.focus();
             return;
         }
 
